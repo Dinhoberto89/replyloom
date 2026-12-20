@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { scrubSentryEvent } from "@workspace/db/sentry-scrub";
+import { LOCALE_COOKIE, normalizeLocale, translate } from "./lib/i18n/translate";
 
 type AppEnv = Env & {
   WEB_RATE_LIMITER?: RateLimit;
@@ -46,8 +47,17 @@ function securityHeaders(env: AppEnv): Record<string, string> {
   };
 }
 
-function tooMany(retryAfter = 60) {
-  return new Response(JSON.stringify({ error: "Too many requests. Please slow down and try again shortly." }), {
+function tooMany(request: Request, retryAfter = 60) {
+  let locale = normalizeLocale(null);
+  try {
+    const cookie = request.headers.get("cookie") ?? "";
+    const match = cookie.match(new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]+)`));
+    locale = normalizeLocale(match ? decodeURIComponent(match[1]) : null);
+  } catch {
+    /* keep the default locale */
+  }
+  const error = translate(locale, "Too many requests. Please slow down and try again shortly.");
+  return new Response(JSON.stringify({ error }), {
     status: 429,
     headers: { "Content-Type": "application/json", "Retry-After": String(retryAfter) },
   });
@@ -69,10 +79,10 @@ const app = {
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
 
     if (request.method === "POST" && AUTH_SENSITIVE.test(url.pathname)) {
-      if (await limited(env.AUTH_RATE_LIMITER, `auth:${ip}`)) return tooMany();
+      if (await limited(env.AUTH_RATE_LIMITER, `auth:${ip}`)) return tooMany(request);
     }
     if (url.pathname.startsWith("/_serverFn") || url.pathname.startsWith("/api/")) {
-      if (await limited(env.WEB_RATE_LIMITER, `web:${ip}`)) return tooMany();
+      if (await limited(env.WEB_RATE_LIMITER, `web:${ip}`)) return tooMany(request);
     }
 
     // @ts-expect-error - handler is not typed as a Cloudflare handler

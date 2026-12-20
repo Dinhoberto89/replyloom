@@ -56,8 +56,10 @@ import {
   deleteAgentTool,
 } from "@/features/agent/hooks/use-agent"
 import { TableSkeleton } from "@/components/skeletons"
+import { useI18n } from "@/lib/i18n"
 
 export function AgentToolsPanel({ workspaceId }: { workspaceId: string }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
 
@@ -79,7 +81,7 @@ export function AgentToolsPanel({ workspaceId }: { workspaceId: string }) {
       authToken?: string
     }) => createAgentTool({ data }),
     onSuccess: () => {
-      toast.success("Tool created")
+      toast.success(t("Tool created"))
       queryClient.invalidateQueries({ queryKey: ["agent-tools", workspaceId] })
       setOpen(false)
     },
@@ -89,7 +91,7 @@ export function AgentToolsPanel({ workspaceId }: { workspaceId: string }) {
     mutationFn: (data: { id: string; workspaceId: string }) =>
       deleteAgentTool({ data }),
     onSuccess: () => {
-      toast.success("Tool deleted")
+      toast.success(t("Tool deleted"))
       queryClient.invalidateQueries({ queryKey: ["agent-tools", workspaceId] })
     },
   })
@@ -100,12 +102,10 @@ export function AgentToolsPanel({ workspaceId }: { workspaceId: string }) {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <PlugIcon className="size-4 text-primary" />
-            <h2 className="text-lg font-semibold">The tools it can use</h2>
+            <h2 className="text-lg font-semibold">{t("The tools it can use")}</h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            The agent always has the built-in CRM tools (customer, deals,
-            recent conversation, hand off to human). Add your own webhook
-            here to let it call your systems — no code changes needed.
+            {t("The agent always has the built-in CRM tools (customer, deals, recent conversation, hand off to human). Add your own webhook here to let it call your systems — no code changes needed.")}
           </p>
         </div>
         <CreateAgentToolSheet
@@ -125,9 +125,9 @@ export function AgentToolsPanel({ workspaceId }: { workspaceId: string }) {
             <EmptyMedia variant="icon">
               <PlugIcon />
             </EmptyMedia>
-            <EmptyTitle>No custom tools yet</EmptyTitle>
+            <EmptyTitle>{t("No custom tools yet")}</EmptyTitle>
             <EmptyDescription>
-              Built-ins only. Add a webhook tool to unlock your own APIs.
+              {t("Built-ins only. Add a webhook tool to unlock your own APIs.")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -135,29 +135,29 @@ export function AgentToolsPanel({ workspaceId }: { workspaceId: string }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Endpoint</TableHead>
-              <TableHead>Auth</TableHead>
+              <TableHead>{t("Name")}</TableHead>
+              <TableHead>{t("Endpoint")}</TableHead>
+              <TableHead>{t("Auth")}</TableHead>
               <TableHead className="text-right">{""}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {tools.map((t) => (
-              <TableRow key={t.id}>
+            {tools.map((tool) => (
+              <TableRow key={tool.id}>
                 <TableCell>
                   <div className="flex flex-col gap-0.5">
-                    <span className="font-medium">{t.name}</span>
+                    <span className="font-medium">{tool.name}</span>
                     <span className="max-w-64 truncate text-xs text-muted-foreground">
-                      {t.description}
+                      {tool.description}
                     </span>
                   </div>
                 </TableCell>
                 <TableCell className="max-w-56 truncate font-mono text-xs">
-                  {t.url}
+                  {tool.url}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={t.hasAuth ? "secondary" : "outline"}>
-                    {t.hasAuth ? "Bearer" : "None"}
+                  <Badge variant={tool.hasAuth ? "secondary" : "outline"}>
+                    {tool.hasAuth ? t("Bearer") : t("None")}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
@@ -169,20 +169,19 @@ export function AgentToolsPanel({ workspaceId }: { workspaceId: string }) {
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete tool?</AlertDialogTitle>
+                        <AlertDialogTitle>{t("Delete tool?")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                          &ldquo;{t.name}&rdquo; will stop being offered to the
-                          agent. This can&rsquo;t be undone.
+                          {t("“{name}” will stop being offered to the agent. This can't be undone.", { name: tool.name })}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={() =>
-                            deleteMutation.mutate({ id: t.id, workspaceId })
+                            deleteMutation.mutate({ id: tool.id, workspaceId })
                           }
                         >
-                          Delete
+                          {t("Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -220,6 +219,7 @@ export function CreateAgentToolSheet({
   ) => void
   isPending: boolean
 }) {
+  const { t } = useI18n()
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [url, setUrl] = useState("")
@@ -245,7 +245,7 @@ export function CreateAgentToolSheet({
       try {
         parsedParameters = JSON.parse(parameters) as Record<string, unknown>
       } catch {
-        toast.error("Parameters must be valid JSON")
+        toast.error(t("Parameters must be valid JSON"))
         return
       }
     }
@@ -266,22 +266,21 @@ export function CreateAgentToolSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger render={<Button />}>
         <PlusIcon />
-        New Tool
+        {t("New Tool")}
       </SheetTrigger>
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>Add a webhook tool</SheetTitle>
+          <SheetTitle>{t("Add a webhook tool")}</SheetTitle>
           <SheetDescription>
-            Give the agent one of your endpoints to call. The auth token is
-            applied server-side only — never shown to the model or a customer.
+            {t("Give the agent one of your endpoints to call. The auth token is applied server-side only — never shown to the model or a customer.")}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 px-6 py-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tool-name">Name (how the agent calls it)</Label>
+            <Label htmlFor="tool-name">{t("Name (how the agent calls it)")}</Label>
             <Input
               id="tool-name"
-              placeholder="e.g. lookup_order"
+              placeholder={t("e.g. lookup_order")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -290,12 +289,12 @@ export function CreateAgentToolSheet({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="tool-description">
-              Description (tells the agent when to use it)
+              {t("Description (tells the agent when to use it)")}
             </Label>
             <Textarea
               id="tool-description"
               className="min-h-16"
-              placeholder="e.g. Look up a customer's order by order number"
+              placeholder={t("e.g. Look up a customer's order by order number")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
@@ -303,11 +302,11 @@ export function CreateAgentToolSheet({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tool-url">Endpoint URL</Label>
+            <Label htmlFor="tool-url">{t("Endpoint URL")}</Label>
             <Input
               id="tool-url"
               type="url"
-              placeholder="https://your-server.com/api/orders"
+              placeholder={t("https://your-server.com/api/orders")}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               required
@@ -315,7 +314,7 @@ export function CreateAgentToolSheet({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Method</Label>
+            <Label>{t("Method")}</Label>
             <Select
               value={method}
               onValueChange={(v) =>
@@ -327,33 +326,33 @@ export function CreateAgentToolSheet({
             >
               <SelectTrigger>
                 <SelectValue>
-                  {(v) => (v == null ? "" : v === "GET" ? "GET" : "POST")}
+                  {(v) => (v == null ? "" : v === "GET" ? t("GET") : t("POST"))}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="GET">GET</SelectItem>
-                <SelectItem value="POST">POST</SelectItem>
+                <SelectItem value="GET">{t("GET")}</SelectItem>
+                <SelectItem value="POST">{t("POST")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tool-params">Parameters (JSON Schema, optional)</Label>
+            <Label htmlFor="tool-params">{t("Parameters (JSON Schema, optional)")}</Label>
             <Textarea
               id="tool-params"
               className="min-h-20 font-mono text-xs"
-              placeholder='{"properties":{"orderId":{"type":"string","description":"Order number"}},"required":["orderId"]}'
+              placeholder={t('{"properties":{"orderId":{"type":"string","description":"Order number"}},"required":["orderId"]}')}
               value={parameters}
               onChange={(e) => setParameters(e.target.value)}
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tool-auth">Bearer token (optional)</Label>
+            <Label htmlFor="tool-auth">{t("Bearer token (optional)")}</Label>
             <Input
               id="tool-auth"
               type="password"
-              placeholder="Sent as Authorization: Bearer …"
+              placeholder={t("Sent as Authorization: Bearer …")}
               value={authToken}
               onChange={(e) => setAuthToken(e.target.value)}
             />
@@ -367,7 +366,7 @@ export function CreateAgentToolSheet({
               }
             >
               {isPending && <Loader2Icon className="animate-spin" />}
-              Add tool
+              {t("Add tool")}
             </Button>
           </SheetFooter>
         </form>

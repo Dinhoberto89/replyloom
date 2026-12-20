@@ -20,6 +20,9 @@ import {
 } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import type { Stage } from "./pipeline-column"
+import { useI18n } from "@/lib/i18n"
+import type { TranslateFn } from "@/lib/i18n"
+import { pipelineStageLabel } from "@/lib/i18n/labels"
 
 export interface Deal {
   id: string
@@ -34,23 +37,29 @@ export interface Deal {
   lastContactedAt: Date | number | null
 }
 
-function formatMoney(cents: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
+function formatMoney(cents: number, currency: string, locale: string) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
   }).format(cents / 100)
 }
 
-function formatLastContacted(value: Date | number | null) {
-  if (!value) return "No contact yet"
+function formatLastContacted(
+  value: Date | number | null,
+  locale: string,
+  t: TranslateFn
+) {
+  if (!value) return t("No contact yet")
   const date = value instanceof Date ? value : new Date(value)
-  if (Number.isNaN(date.getTime())) return "No contact yet"
+  if (Number.isNaN(date.getTime())) return t("No contact yet")
 
-  return `Last contact ${new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-  }).format(date)}`
+  return t("Last contact {date}", {
+    date: new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+    }).format(date),
+  })
 }
 
 export function DealCard({
@@ -68,6 +77,7 @@ export function DealCard({
   onDelete: (deal: Deal) => void
   onMoveToStage: (deal: Deal, stageId: string) => void
 }) {
+  const { t, locale } = useI18n()
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: deal.id,
@@ -88,7 +98,7 @@ export function DealCard({
           type="button"
           {...attributes}
           {...listeners}
-          aria-label="Drag to move deal"
+          aria-label={t("Drag to move deal")}
           className="mt-0.5 flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
         >
           <GripVerticalIcon className="size-3.5" />
@@ -100,7 +110,7 @@ export function DealCard({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={`Actions for ${deal.title}`}
+                aria-label={t("Actions for {title}", { title: deal.title })}
                 className="-mr-1 -mt-1 size-7 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
               />
             }
@@ -110,12 +120,12 @@ export function DealCard({
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onEdit(deal)}>
               <PencilIcon />
-              Edit deal
+              {t("Edit deal")}
             </DropdownMenuItem>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <ArrowRightIcon />
-                Move to stage
+                {t("Move to stage")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {stages
@@ -125,7 +135,7 @@ export function DealCard({
                       key={s.id}
                       onClick={() => onMoveToStage(deal, s.id)}
                     >
-                      {s.name}
+                      {pipelineStageLabel(s.name, t)}
                     </DropdownMenuItem>
                   ))}
               </DropdownMenuSubContent>
@@ -136,7 +146,7 @@ export function DealCard({
               onClick={() => onDelete(deal)}
             >
               <TrashIcon />
-              Delete deal
+              {t("Delete deal")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -151,20 +161,20 @@ export function DealCard({
             {(deal.contactName ?? "?").slice(0, 1).toUpperCase()}
           </span>
           <span className="min-w-0 text-start">
-            <span className="block truncate">{deal.contactName ?? "Unassigned"}</span>
+            <span className="block truncate">{deal.contactName ?? t("Unassigned")}</span>
             <span className="block truncate text-[11px]">
-              {deal.contactPhone ?? "WhatsApp contact"}
+              {deal.contactPhone ?? t("WhatsApp contact")}
             </span>
           </span>
         </button>
         {deal.valueCents > 0 && (
           <span className="text-xs font-medium text-foreground">
-            {formatMoney(deal.valueCents, deal.currency)}
+            {formatMoney(deal.valueCents, deal.currency, locale)}
           </span>
         )}
       </div>
       <p className="mt-1 pl-6 text-[11px] text-muted-foreground">
-        {formatLastContacted(deal.lastContactedAt)}
+        {formatLastContacted(deal.lastContactedAt, locale, t)}
       </p>
     </div>
   )

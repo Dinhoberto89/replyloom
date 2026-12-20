@@ -38,6 +38,7 @@ import { normalizePhoneNumber } from "@workspace/db/phone"
 import { getSessions } from "@/features/integrations/hooks/use-sessions"
 import { MAX_IMPORT_ROWS_PER_CALL, bulkImportContacts } from "../hooks/use-contacts"
 import type { BulkImportRow } from "../hooks/use-contacts"
+import { useI18n } from "@/lib/i18n"
 import {
   UploadIcon,
   FileSpreadsheetIcon,
@@ -146,6 +147,7 @@ function withNormalization(
 }
 
 export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useI18n()
   const [open, setOpen] = useState(false)
   const [waSessionId, setWaSessionId] = useState<string>("")
   const [defaultCountryCode, setDefaultCountryCode] = useState("")
@@ -171,7 +173,12 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
   const importMutation = useMutation({
     mutationFn: async () => {
       if (validRows.length > MAX_IMPORT_ROWS) {
-        throw new Error(`That file has ${validRows.length.toLocaleString()} rows — import at most ${MAX_IMPORT_ROWS.toLocaleString()} at a time.`)
+        throw new Error(
+          t("That file has {rows} rows — import at most {max} at a time.", {
+            rows: validRows.length.toLocaleString(locale),
+            max: MAX_IMPORT_ROWS.toLocaleString(locale),
+          })
+        )
       }
       const summary = { total: 0, created: 0, updated: 0, skipped: 0, invalid: 0 }
       // Sequential chunks: each is one bounded server call (see MAX_IMPORT_ROWS_PER_CALL).
@@ -197,18 +204,31 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
     },
     onSuccess: (summary) => {
       queryClient.invalidateQueries({ queryKey: ["contacts", workspaceId] })
-      toast.success(
-        `Imported ${summary.created} new contact${summary.created === 1 ? "" : "s"}` +
-          (summary.updated ? `, updated ${summary.updated}` : "") +
-          (summary.skipped
-            ? `, skipped ${summary.skipped} duplicate${summary.skipped === 1 ? "" : "s"}`
-            : "")
-      )
+      const parts = [
+        summary.created === 1
+          ? t("Imported {count} new contact", { count: summary.created })
+          : t("Imported {count} new contacts", { count: summary.created }),
+      ]
+      if (summary.updated) {
+        parts.push(
+          summary.updated === 1
+            ? t("{count} contact updated", { count: summary.updated })
+            : t("{count} contacts updated", { count: summary.updated })
+        )
+      }
+      if (summary.skipped) {
+        parts.push(
+          summary.skipped === 1
+            ? t("{count} duplicate skipped", { count: summary.skipped })
+            : t("{count} duplicates skipped", { count: summary.skipped })
+        )
+      }
+      toast.success(parts.join(", "))
       reset()
       setOpen(false)
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't import contacts."),
+      toast.error(t(err?.message ?? "Couldn't import contacts.")),
   })
 
   function reset() {
@@ -237,23 +257,24 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
     >
       <SheetTrigger render={<Button variant="outline" size="sm" />}>
         <UploadIcon />
-        <span className="hidden lg:inline">Import CSV</span>
+        <span className="hidden lg:inline">{t("Import CSV")}</span>
       </SheetTrigger>
       <SheetContent side="right" className="sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>Bulk import contacts</SheetTitle>
+          <SheetTitle>{t("Bulk import contacts")}</SheetTitle>
           <SheetDescription>
-            Upload a CSV with <span className="font-mono">name</span> and{" "}
-            <span className="font-mono">phone</span> columns (a header row is
-            optional). Every number is purified — cleaned up and checked —
-            before anything is saved, so a broadcast never gets sent to a
-            malformed number.
+            {t("Upload a CSV with these columns:")}{" "}
+            <span className="font-mono">name</span> {t("and")}{" "}
+            <span className="font-mono">phone</span>.{" "}
+            {t(
+              "A header row is optional. Every number is purified — cleaned up and checked — before anything is saved, so a broadcast never gets sent to a malformed number."
+            )}
           </SheetDescription>
         </SheetHeader>
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="import-session">WhatsApp integration</Label>
+            <Label htmlFor="import-session">{t("WhatsApp integration")}</Label>
             <Select
               value={waSessionId}
               onValueChange={(v) => setWaSessionId(v ?? "")}
@@ -263,7 +284,7 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
                   {(v) =>
                     v
                       ? (sessions.find((s) => s.id === v)?.label ?? "")
-                      : "Choose which number these contacts belong to"
+                      : t("Choose which number these contacts belong to")
                   }
                 </SelectValue>
               </SelectTrigger>
@@ -278,10 +299,10 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="import-cc">Default country code (optional)</Label>
+            <Label htmlFor="import-cc">{t("Default country code (optional)")}</Label>
             <input
               id="import-cc"
-              placeholder="e.g. 1 or 44 — used for numbers with no country code"
+              placeholder={t("e.g. 1 or 44 — used for numbers with no country code")}
               value={defaultCountryCode}
               onChange={(e) => setDefaultCountryCode(e.target.value)}
               className="flex h-9 rounded-md border border-input bg-input/50 px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
@@ -289,7 +310,7 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>CSV file</Label>
+            <Label>{t("CSV file")}</Label>
             <input
               ref={fileInputRef}
               type="file"
@@ -308,9 +329,9 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
                 <EmptyMedia variant="icon">
                   <FileSpreadsheetIcon />
                 </EmptyMedia>
-                <EmptyTitle>No file selected</EmptyTitle>
+                <EmptyTitle>{t("No file selected")}</EmptyTitle>
                 <EmptyDescription>
-                  Pick a CSV to preview the contacts before importing.
+                  {t("Pick a CSV to preview the contacts before importing.")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -321,12 +342,16 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
                 <span className="flex shrink-0 items-center gap-2">
                   <Badge variant="secondary" className="gap-1">
                     <CheckCircle2Icon className="size-3" />
-                    {validRows.length} valid
+                    {validRows.length === 1
+                      ? t("1 valid")
+                      : t("{count} valid", { count: validRows.length })}
                   </Badge>
                   {invalidCount > 0 && (
                     <Badge variant="destructive" className="gap-1">
                       <XCircleIcon className="size-3" />
-                      {invalidCount} invalid
+                      {invalidCount === 1
+                        ? t("1 invalid")
+                        : t("{count} invalid", { count: invalidCount })}
                     </Badge>
                   )}
                 </span>
@@ -335,9 +360,9 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Number</TableHead>
-                      <TableHead className="text-right">Status</TableHead>
+                      <TableHead>{t("Name")}</TableHead>
+                      <TableHead>{t("Number")}</TableHead>
+                      <TableHead className="text-right">{t("Status")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -354,15 +379,15 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
                         <TableCell className="text-right">
                           {r.valid ? (
                             <Badge variant="secondary" className="text-[10px]">
-                              Valid
+                              {t("Valid")}
                             </Badge>
                           ) : (
                             <Badge
                               variant="destructive"
                               className="text-[10px]"
-                              title={r.reason}
+                              title={r.reason ? t(r.reason) : undefined}
                             >
-                              Invalid
+                              {t("Invalid")}
                             </Badge>
                           )}
                         </TableCell>
@@ -383,8 +408,12 @@ export function BulkImportDialog({ workspaceId }: { workspaceId: string }) {
             onClick={() => importMutation.mutate()}
           >
             {importMutation.isPending
-              ? "Importing…"
-              : `Import ${validRows.length || ""} contact${validRows.length === 1 ? "" : "s"}`}
+              ? t("Importing…")
+              : validRows.length === 0
+                ? t("Import contacts")
+                : validRows.length === 1
+                  ? t("Import {count} contact", { count: validRows.length })
+                  : t("Import {count} contacts", { count: validRows.length })}
           </Button>
         </SheetFooter>
       </SheetContent>

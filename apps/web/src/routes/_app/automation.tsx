@@ -54,6 +54,7 @@ import type {AutomationView} from "@/components/automation-nav";
 import { TableSkeleton, CardGridSkeleton } from "@/components/skeletons"
 import { LoadMoreButton } from "@/components/load-more-button"
 import { shownOf, totalOf } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
 
 export const Route = createFileRoute("/_app/automation")({
   staticData: { title: "Automation" },
@@ -75,6 +76,7 @@ export const Route = createFileRoute("/_app/automation")({
 
 function AutomationPage() {
   const { workspaceId } = useRouteContext({ from: "/_app" })
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const requested = Route.useSearch()
   const [view, setView] = useState<AutomationView>(
@@ -102,10 +104,10 @@ function AutomationPage() {
       deleteMediaAsset({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["media-assets", workspaceId] })
-      toast.success("Asset deleted")
+      toast.success(t("Asset deleted"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't delete the asset."),
+      toast.error(err?.message ?? t("Couldn't delete the asset.")),
   })
 
   function handleUploaded(asset: {
@@ -134,10 +136,10 @@ function AutomationPage() {
       queryClient.invalidateQueries({
         queryKey: ["auto-reply-rules", workspaceId],
       })
-      toast.success("Auto-reply rule created")
+      toast.success(t("Auto-reply rule created"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't create the rule."),
+      toast.error(err?.message ?? t("Couldn't create the rule.")),
   })
 
   const updateRuleMutation = useMutation({
@@ -147,10 +149,10 @@ function AutomationPage() {
       queryClient.invalidateQueries({
         queryKey: ["auto-reply-rules", workspaceId],
       })
-      toast.success("Rule updated")
+      toast.success(t("Rule updated"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't update the rule."),
+      toast.error(err?.message ?? t("Couldn't update the rule.")),
   })
 
   const toggleRuleMutation = useMutation({
@@ -170,10 +172,10 @@ function AutomationPage() {
       queryClient.invalidateQueries({
         queryKey: ["auto-reply-rules", workspaceId],
       })
-      toast.success("Rule deleted")
+      toast.success(t("Rule deleted"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't delete the rule."),
+      toast.error(err?.message ?? t("Couldn't delete the rule.")),
   })
 
   const [editingRule, setEditingRule] = useState<AutoReplyRule | null>(null)
@@ -197,10 +199,10 @@ function AutomationPage() {
       createTemplate({ data: { workspaceId, ...data } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["templates", workspaceId] })
-      toast.success("Template created")
+      toast.success(t("Template created"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't create the template."),
+      toast.error(err?.message ?? t("Couldn't create the template.")),
   })
 
   const updateTemplateMutation = useMutation({
@@ -208,20 +210,20 @@ function AutomationPage() {
       updateTemplate({ data: vars }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["templates", workspaceId] })
-      toast.success("Template updated")
+      toast.success(t("Template updated"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't update the template."),
+      toast.error(err?.message ?? t("Couldn't update the template.")),
   })
 
   const deleteTemplateMutation = useMutation({
     mutationFn: (id: string) => deleteTemplate({ data: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["templates", workspaceId] })
-      toast.success("Template deleted")
+      toast.success(t("Template deleted"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't delete the template."),
+      toast.error(err?.message ?? t("Couldn't delete the template.")),
   })
 
   const templates =
@@ -231,11 +233,9 @@ function AutomationPage() {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div>
-        <h1 className="text-lg font-semibold">Automation</h1>
+        <h1 className="text-lg font-semibold">{t("Automation")}</h1>
         <p className="text-sm text-muted-foreground">
-          The building blocks that go into a conversation without being typed
-          fresh each time — reusable media and templates, keyword auto-replies,
-          and the AI agent.
+          {t("The building blocks that go into a conversation without being typed fresh each time — reusable media and templates, keyword auto-replies, and the AI agent.")}
         </p>
       </div>
 
@@ -247,10 +247,9 @@ function AutomationPage() {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold">Media Gallery</h2>
+                  <h2 className="text-lg font-semibold">{t("Media Gallery")}</h2>
                   <p className="text-sm text-muted-foreground">
-                    Upload once, reuse everywhere — templates and broadcasts can
-                    pick from here instead of re-uploading.
+                    {t("Upload once, reuse everywhere — templates and broadcasts can pick from here instead of re-uploading.")}
                   </p>
                 </div>
                 <UploadAssetButton onUploaded={handleUploaded} />
@@ -276,7 +275,7 @@ function AutomationPage() {
                   hasMore={!!assetsQuery.hasNextPage}
                   loading={assetsQuery.isFetchingNextPage}
                   onLoadMore={() => assetsQuery.fetchNextPage()}
-                  label="Load more media"
+                  label={t("Load more media")}
                   shown={shownOf(assetsQuery.data)}
                   total={totalOf(assetsQuery.data)}
                 />
@@ -288,9 +287,9 @@ function AutomationPage() {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold">Auto-Reply Rules</h2>
+                  <h2 className="text-lg font-semibold">{t("Auto-Reply Rules")}</h2>
                   <p className="text-sm text-muted-foreground">
-                    Reply automatically to messages that match a keyword.
+                    {t("Reply automatically to messages that match a keyword.")}
                   </p>
                 </div>
                 <CreateAutoReplyDialog
@@ -324,11 +323,9 @@ function AutomationPage() {
             <>
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold">Templates</h2>
+                  <h2 className="text-lg font-semibold">{t("Templates")}</h2>
                   <p className="text-sm text-muted-foreground">
-                    Reusable messages quick-inserted from the composer or used
-                    for broadcasts, with {"{{name}}"}-style variables filled in
-                    per recipient.
+                    {t("Reusable messages quick-inserted from the composer or used for broadcasts, with \"{{name}}\"-style variables filled in per recipient.")}
                   </p>
                 </div>
                 <CreateTemplateDialog
@@ -355,7 +352,7 @@ function AutomationPage() {
                   hasMore={!!templatesQuery.hasNextPage}
                   loading={templatesQuery.isFetchingNextPage}
                   onLoadMore={() => templatesQuery.fetchNextPage()}
-                  label="Load more templates"
+                  label={t("Load more templates")}
                   shown={shownOf(templatesQuery.data)}
                   total={totalOf(templatesQuery.data)}
                 />

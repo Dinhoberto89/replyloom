@@ -1,0 +1,108 @@
+const messages: Record<string, string> = {
+  "{approved} approved · {disabled} disabled by another list":
+    "{approved} aprovados · {disabled} desativados por outra lista",
+  "{days} days": "{days} dias",
+  "Add a contact by name or phone...":
+    "Adicionar um contato por nome ou telefone...",
+  "Added {added}. Skipped {skipped} -- no existing conversation (workspace only allows contacts you've chatted with).":
+    "Adicionados {added}. Ignorados {skipped} -- sem conversa existente (o workspace só permite contatos com quem você já conversou).",
+  "Age": "Idade",
+  "Aging": "Em aquecimento",
+  "Aging -- usable for broadcasts after {date}":
+    "Em aquecimento -- utilizável para disparos após {date}",
+  "Anti-ban protection": "Proteção anti-banimento",
+  "Approved": "Aprovado",
+  "Approved ({count})": "Aprovados ({count})",
+  "Archive {name}?": "Arquivar {name}?",
+  "Archived lists can't be targeted by new broadcasts. Existing campaigns aren't affected.":
+    "Listas arquivadas não podem ser alvo de novos disparos. Campanhas existentes não são afetadas.",
+  "Broadcast settings saved": "Configurações de disparo salvas",
+  "Broadcasts can only target a list -- static lists are built by hand, smart lists snapshot everyone matching a rule right now.":
+    "Disparos só podem ter como alvo uma lista -- listas estáticas são montadas manualmente, listas inteligentes capturam no momento todos que correspondem a uma regra.",
+  "Broadcasts can only target a list. Create one to get started.":
+    "Disparos só podem ter como alvo uma lista. Crie uma para começar.",
+  "Choose a group": "Escolha um grupo",
+  "contains": "contém",
+  "Create contact list": "Criar lista de contatos",
+  "Create list": "Criar lista",
+  "Created": "Criada",
+  "custom field": "campo personalizado",
+  "Disabled": "Desativado",
+  "Disabled ({count})": "Desativados ({count})",
+  "e.g. Active customers — Sept": "ex.: Clientes ativos — Set",
+  "equals": "é igual a",
+  "Field key, e.g. city": "Chave do campo, ex.: cidade",
+  "Filter...": "Filtrar...",
+  "Give this list a name.": "Dê um nome a esta lista.",
+  "Group members are often people you've never chatted with 1:1. The workspace's list-sourcing setting still applies, and everyone still goes through opt-out, cooldown and ownership checks before a broadcast.":
+    "Membros de grupo muitas vezes são pessoas com quem você nunca conversou em particular. A configuração de origem de listas do workspace continua valendo, e todos ainda passam por verificações de opt-out, intervalo e titularidade antes de um disparo.",
+  "has tag": "tem etiqueta",
+  "last contacted after": "último contato após",
+  "last contacted before": "último contato antes",
+  "last refreshed {date}": "última atualização {date}",
+  "List": "Lista",
+  "List actions": "Ações da lista",
+  "List archived": "Lista arquivada",
+  "List created": "Lista criada",
+  "List sourcing": "Origem de listas",
+  "Load more groups": "Carregar mais grupos",
+  "Loading groups...": "Carregando grupos...",
+  "Loading members...": "Carregando membros...",
+  "Loading...": "Carregando...",
+  "Manage members": "Gerenciar membros",
+  "member of \"{name}\"": "membro de \"{name}\"",
+  "Membership is snapshotted once, on demand (\"Refresh\") -- not re-evaluated live every time the list is viewed.":
+    "A associação é capturada uma vez, sob demanda (\"Atualizar\") -- não é reavaliada ao vivo toda vez que a lista é visualizada.",
+  "New list": "Nova lista",
+  "No approved contacts yet.": "Nenhum contato aprovado ainda.",
+  "No conflicts with other lists.": "Sem conflitos com outras listas.",
+  "No groups synced yet": "Nenhum grupo sincronizado ainda",
+  "No matching lists": "Nenhuma lista correspondente",
+  "No WhatsApp numbers connected yet.":
+    "Nenhum número de WhatsApp conectado ainda.",
+  "none": "nenhum",
+  "Nothing matches \"{search}\".": "Nada corresponde a \"{search}\".",
+  "organization contains": "organização contém",
+  "Ownership moved to this list": "Titularidade transferida para esta lista",
+  "Per-contact cooldown": "Intervalo por contato",
+  "Pick a WhatsApp group.": "Escolha um grupo de WhatsApp.",
+  "Ready": "Pronta",
+  "Recipient ceiling per campaign": "Limite de destinatários por campanha",
+  "Refresh": "Atualizar",
+  "Refreshed -- {count} contact matched":
+    "Atualizado -- {count} contato correspondente",
+  "Refreshed -- {count} contacts matched":
+    "Atualizado -- {count} contatos correspondentes",
+  "Remove from list": "Remover da lista",
+  "Rule": "Regra",
+  "Rule:": "Regra:",
+  "Save settings": "Salvar configurações",
+  "Search groups": "Buscar grupos",
+  "Search lists": "Buscar listas",
+  "Search lists...": "Buscar listas...",
+  "Sent today": "Enviados hoje",
+  "Smart": "Inteligente",
+  "Smart · rule-based": "Inteligente · por regra",
+  "Smart (rule-based)": "Inteligente (por regra)",
+  "stage is": "estágio é",
+  "Static": "Estática",
+  "Static · manual": "Estática · manual",
+  "Static (manual)": "Estática (manual)",
+  "Suppressed": "Suprimido",
+  "These contacts already belong to another list, so they won't receive broadcasts from this one.":
+    "Estes contatos já pertencem a outra lista, então não receberão disparos desta.",
+  "These limits apply to every broadcast in this workspace. The recipient ceiling can never be raised past this workspace's hard maximum.":
+    "Estes limites valem para todos os disparos neste workspace. O limite de destinatários nunca pode ultrapassar o máximo absoluto do workspace.",
+  "Type": "Tipo",
+  "Usable after {date}": "Utilizável após {date}",
+  "Use this list": "Usar esta lista",
+  "value": "valor",
+  "Warm-up": "Aquecimento",
+  "WhatsApp group": "Grupo de WhatsApp",
+  "Contact can be broadcast to again":
+    "O contato pode receber disparos novamente",
+  "Couldn't update this contact.":
+    "Não foi possível atualizar este contato.",
+}
+
+export default messages

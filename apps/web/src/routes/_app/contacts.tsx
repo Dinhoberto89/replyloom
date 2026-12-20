@@ -10,6 +10,7 @@ import { ContactListsTab } from "@/features/contact-lists/components/contact-lis
 import { SuppressionTab } from "@/features/contact-lists/components/suppression-tab"
 import { BroadcastSettingsPanel } from "@/features/contact-lists/components/broadcast-settings-panel"
 import { SendingLimitsPanel } from "@/features/contact-lists/components/sending-limits-panel"
+import { useT } from "@/lib/i18n"
 
 const TABS = ["contacts", "lists", "suppression", "settings"] as const
 type ContactsTab = (typeof TABS)[number]
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_app/contacts")({
 })
 
 function ContactsPage() {
+  const t = useT()
   const { workspaceId } = useRouteContext({ from: "/_app" })
   const { tab: requestedTab } = Route.useSearch()
   const navigate = useNavigate({ from: "/contacts" })
@@ -61,10 +63,10 @@ function ContactsPage() {
       className="flex min-h-0 flex-1 flex-col gap-4"
     >
       <TabsList className="max-w-full shrink-0 overflow-x-auto">
-        <TabsTrigger value="contacts">All contacts</TabsTrigger>
-        <TabsTrigger value="lists">Lists</TabsTrigger>
-        <TabsTrigger value="suppression">Do not contact</TabsTrigger>
-        <TabsTrigger value="settings">Anti-ban settings</TabsTrigger>
+        <TabsTrigger value="contacts">{t("All contacts")}</TabsTrigger>
+        <TabsTrigger value="lists">{t("Lists")}</TabsTrigger>
+        <TabsTrigger value="suppression">{t("Do not contact")}</TabsTrigger>
+        <TabsTrigger value="settings">{t("Anti-ban settings")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="contacts" className="flex min-h-0 flex-1 flex-col">

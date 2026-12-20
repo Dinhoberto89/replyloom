@@ -33,6 +33,7 @@ import { TemplateBody } from "./template-body"
 import { cn } from "@workspace/ui/lib/utils"
 import type { TemplateMediaType } from "../hooks/use-templates"
 import type { TemplateRow } from "./template-list"
+import { useI18n } from "@/lib/i18n"
 
 export interface CreateTemplateInput {
   name: string
@@ -117,6 +118,7 @@ export function CreateTemplateDialog({
   onUpdate?: (templateId: string, data: CreateTemplateInput) => Promise<unknown>
   onCancelEdit?: () => void
 }) {
+  const { t } = useI18n()
   const editing = Boolean(template)
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState(() => ({ ...EMPTY }))
@@ -215,7 +217,7 @@ export function CreateTemplateDialog({
         },
       }).catch(() => {})
     } catch (err: any) {
-      toast.error(err?.message ?? "Upload failed.")
+      toast.error(err?.message ?? t("Upload failed."))
     } finally {
       setUploading(false)
     }
@@ -261,17 +263,16 @@ export function CreateTemplateDialog({
       {!editing && (
         <SheetTrigger render={<Button />}>
           <PlusIcon />
-          New Template
+          {t("New Template")}
         </SheetTrigger>
       )}
       <SheetContent side="right" className="gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="px-6 pt-6">
           <SheetTitle>
-            {editing ? "Edit template" : "Create template"}
+            {editing ? t("Edit template") : t("Create template")}
           </SheetTitle>
           <SheetDescription>
-            Sent as a normal message — variables like <code>{"{{name}}"}</code>{" "}
-            are filled in per contact.
+            {t("Sent as a normal message — variables like {{name}} are filled in per contact.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -281,10 +282,10 @@ export function CreateTemplateDialog({
           className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-4"
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tpl-name">Name</Label>
+            <Label htmlFor="tpl-name">{t("Name")}</Label>
             <Input
               id="tpl-name"
-              placeholder="e.g. Order confirmation"
+              placeholder={t("e.g. Order confirmation")}
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               autoFocus
@@ -293,7 +294,7 @@ export function CreateTemplateDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tpl-shortcut">Shortcut</Label>
+            <Label htmlFor="tpl-shortcut">{t("Shortcut")}</Label>
             <div className="relative">
               <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted-foreground">
                 /
@@ -301,7 +302,7 @@ export function CreateTemplateDialog({
               <Input
                 id="tpl-shortcut"
                 className="ps-6"
-                placeholder="pricing"
+                placeholder={t("pricing")}
                 value={form.shortcut}
                 onChange={(e) =>
                   setForm((f) => ({
@@ -314,21 +315,21 @@ export function CreateTemplateDialog({
             <p className="text-xs text-muted-foreground">
               {form.shortcut ? (
                 <>
-                  Type{" "}
+                  {t("Type")}{" "}
                   <code className="rounded bg-muted px-1 py-0.5">
                     /{form.shortcut}
                   </code>{" "}
-                  in the composer to quick-insert.
+                  {t("in the composer to quick-insert.")}
                 </>
               ) : (
-                "Optional — type /shortcut in the composer to quick-insert."
+                t("Optional — type /shortcut in the composer to quick-insert.")
               )}
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="tpl-body">Message</Label>
+              <Label htmlFor="tpl-body">{t("Message")}</Label>
               <span
                 className={cn(
                   "text-xs text-muted-foreground tabular-nums",
@@ -347,14 +348,14 @@ export function CreateTemplateDialog({
                 overLimit &&
                   "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20"
               )}
-              placeholder="Hi {{firstName}}, your order shipped…"
+              placeholder={t("Hi {{firstName}}, your order shipped…")}
               value={form.body}
               onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
             />
             {variables.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs text-muted-foreground">
-                  Variables in use:
+                  {t("Variables in use:")}
                 </span>
                 {variables.map((v) => (
                   <button
@@ -371,7 +372,7 @@ export function CreateTemplateDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Insert variable</Label>
+            <Label>{t("Insert variable")}</Label>
             <div className="flex flex-wrap gap-1.5">
               {INSERTABLE_VARIABLES.map((v) => (
                 <Button
@@ -388,7 +389,7 @@ export function CreateTemplateDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Attachment</Label>
+            <Label>{t("Attachment")}</Label>
             <input
               ref={fileInputRef}
               type="file"
@@ -402,14 +403,14 @@ export function CreateTemplateDialog({
                   {media.fileName}
                 </span>
                 <span className="text-xs text-muted-foreground capitalize">
-                  {media.mediaType}
+                  {t(media.mediaType)}
                 </span>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setMedia(null)}
-                  aria-label="Remove attachment"
+                  aria-label={t("Remove attachment")}
                 >
                   <XIcon />
                 </Button>
@@ -428,7 +429,7 @@ export function CreateTemplateDialog({
                   ) : (
                     <PaperclipIcon />
                   )}
-                  {uploading ? "Uploading…" : "Upload new"}
+                  {uploading ? t("Uploading…") : t("Upload new")}
                 </Button>
                 <Button
                   type="button"
@@ -437,14 +438,14 @@ export function CreateTemplateDialog({
                   className="text-muted-foreground"
                 >
                   <ImagesIcon />
-                  Gallery
+                  {t("Gallery")}
                 </Button>
               </div>
             )}
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Preview</Label>
+            <Label>{t("Preview")}</Label>
             <div className="flex flex-col gap-2 rounded-2xl border border-border bg-muted/40 p-3">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold text-primary uppercase">
@@ -481,14 +482,13 @@ export function CreateTemplateDialog({
                 ) : (
                   <span className="text-muted-foreground">
                     {media
-                      ? "Attachment with no caption."
-                      : "Your message will appear here."}
+                      ? t("Attachment with no caption.")
+                      : t("Your message will appear here.")}
                   </span>
                 )}
               </div>
               <p className="text-xs text-muted-foreground">
-                Variables are highlighted above — each is filled with the
-                contact&apos;s details when sent.
+                {t("Variables are highlighted above — each is filled with the contact's details when sent.")}
               </p>
             </div>
           </div>
@@ -507,10 +507,10 @@ export function CreateTemplateDialog({
               <PlusIcon />
             )}
             {submitting
-              ? "Saving…"
+              ? t("Saving…")
               : editing
-                ? "Save changes"
-                : "Create template"}
+                ? t("Save changes")
+                : t("Create template")}
           </Button>
         </SheetFooter>
       </SheetContent>

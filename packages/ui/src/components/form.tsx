@@ -8,6 +8,7 @@ import {
   useFormContext
 } from "react-hook-form"
 import { cn } from "cn"
+import { useI18n } from "@workspace/ui/lib/i18n"
 import type {ControllerProps, FieldPath, FieldValues} from "react-hook-form";
 
 const Form = FormProvider
@@ -150,7 +151,8 @@ function FormMessage({
   ...props
 }: React.ComponentProps<"p">) {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error.message) : props.children
+  const { t } = useI18n()
+  const body = error ? t(String(error.message)) : props.children
 
   if (!body) {
     return null

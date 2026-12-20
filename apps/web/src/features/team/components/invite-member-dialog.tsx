@@ -30,6 +30,8 @@ import {
 import { Loader2Icon, MailPlusIcon } from "lucide-react"
 import { inviteMemberSchema  } from "@/lib/schemas"
 import type {InviteMemberInput} from "@/lib/schemas";
+import { useT } from "@/lib/i18n"
+import { roleLabel } from "@/lib/i18n/labels"
 
 interface RoleOption {
   id: string
@@ -43,6 +45,7 @@ export function InviteMemberDialog({
   roles: RoleOption[]
   onInvite: (email: string, role: string) => Promise<unknown>
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
@@ -75,14 +78,15 @@ export function InviteMemberDialog({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button size="sm" />}>
         <MailPlusIcon />
-        Invite member
+        {t("Invite member")}
       </SheetTrigger>
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>Invite a teammate</SheetTitle>
+          <SheetTitle>{t("Invite a teammate")}</SheetTitle>
           <SheetDescription>
-            They&rsquo;ll get an email with a link to join — the role you pick
-            decides what they can do here.
+            {t(
+              "They'll get an email with a link to join — the role you pick decides what they can do here."
+            )}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -92,12 +96,12 @@ export function InviteMemberDialog({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t("Email")}</FormLabel>
                   <FormControl>
                     <Input
                       id="invite-email"
                       type="email"
-                      placeholder="teammate@company.com"
+                      placeholder={t("teammate@company.com")}
                       autoFocus
                       {...field}
                     />
@@ -111,17 +115,17 @@ export function InviteMemberDialog({
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Role</FormLabel>
+                  <FormLabel>{t("Role")}</FormLabel>
                   <Select value={field.value} onValueChange={(v) => field.onChange(v ?? "")}>
                     <FormControl>
                       <SelectTrigger id="invite-role" className="w-full">
-                        <SelectValue placeholder="Choose a role" />
+                        <SelectValue placeholder={t("Choose a role")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {roles.map((r) => (
                         <SelectItem key={r.id} value={r.name}>
-                          {r.name}
+                          {roleLabel(r.name, t)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -133,7 +137,7 @@ export function InviteMemberDialog({
             <SheetFooter>
               <Button type="submit" disabled={submitting}>
                 {submitting && <Loader2Icon className="animate-spin" />}
-                {submitting ? "Sending…" : "Send invite"}
+                {submitting ? t("Sending…") : t("Send invite")}
               </Button>
             </SheetFooter>
           </form>

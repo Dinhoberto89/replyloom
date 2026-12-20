@@ -1,4 +1,19 @@
 import { UserFacingError } from "./errors"
+import { st } from "./i18n/server"
+
+/** Portuguese labels for the field names callers pass to the assert helpers. */
+const FIELD_LABELS: Record<string, string> = {
+  status: "o status",
+  message: "a mensagem",
+  recipient: "o destinatário",
+  "schedule time": "o horário de agendamento",
+}
+
+function invalidFieldError(field: string) {
+  return new UserFacingError(
+    st("Invalid {field}.", { field: FIELD_LABELS[field] ?? field })
+  )
+}
 
 /**
  * Runtime input validation helpers for server functions.
@@ -16,7 +31,7 @@ export function assertOneOf<T extends string>(
   field: string
 ): asserts value is T {
   if (typeof value !== "string" || !allowed.includes(value as T)) {
-    throw new UserFacingError(`Invalid ${field}.`)
+    throw invalidFieldError(field)
   }
 }
 
@@ -37,7 +52,7 @@ export function assertIntInRange(
     value < min ||
     value > max
   ) {
-    throw new UserFacingError(`Invalid ${field}.`)
+    throw invalidFieldError(field)
   }
 }
 
@@ -48,6 +63,6 @@ export function assertShortText(
   maxLength: number
 ): asserts value is string {
   if (typeof value !== "string" || value.length > maxLength) {
-    throw new UserFacingError(`Invalid ${field}.`)
+    throw invalidFieldError(field)
   }
 }

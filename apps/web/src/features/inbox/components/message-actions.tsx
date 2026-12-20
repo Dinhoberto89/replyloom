@@ -19,6 +19,7 @@ import { useReactMessage } from "../hooks/use-react-message"
 import { useDeleteMessage } from "../hooks/use-delete-message"
 import { useForwardMessage } from "../hooks/use-forward-message"
 import { usePinMessage } from "../hooks/use-pin-message"
+import { useI18n } from "@/lib/i18n"
 
 export function MessageActions({
   messageId,
@@ -70,6 +71,7 @@ export function MessageActions({
     workspaceId,
   })
 
+  const { t } = useI18n()
   const pinMutation = usePinMessage({ waSessionId, toJid })
   const [isPinned, setIsPinned] = useState(false)
 
@@ -111,9 +113,9 @@ export function MessageActions({
       {
         onSuccess: () => {
           setIsPinned(next)
-          toast.success(next ? "Message pinned" : "Message unpinned")
+          toast.success(next ? t("Message pinned") : t("Message unpinned"))
         },
-        onError: () => toast.error("Couldn't update the pin. Please try again."),
+        onError: () => toast.error(t("Couldn't update the pin. Please try again.")),
       }
     )
   }, [pinMutation, messageId, isPinned, isOwnMessage, senderJid])
@@ -139,7 +141,7 @@ export function MessageActions({
               variant="ghost"
               size="icon"
               className="size-7 text-muted-foreground hover:text-foreground"
-              aria-label="React"
+              aria-label={t("React")}
             />
           }
         >
@@ -155,7 +157,7 @@ export function MessageActions({
               <button
                 key={cat.label}
                 type="button"
-                title={cat.label}
+                title={t(cat.label)}
                 onClick={() => setActiveCategory(i)}
                 className={`shrink-0 rounded-md px-2 py-1 text-lg leading-none hover:bg-accent ${
                   activeCategory === i ? "bg-accent" : ""
@@ -185,7 +187,7 @@ export function MessageActions({
           variant="ghost"
           size="icon"
           className="size-7 text-muted-foreground hover:text-foreground"
-          aria-label="Edit"
+          aria-label={t("Edit")}
           onClick={() => onEdit?.(messageId, body)}
         >
           <PencilIcon className="size-3.5" />
@@ -199,20 +201,20 @@ export function MessageActions({
               variant="ghost"
               size="icon"
               className="size-7 text-muted-foreground hover:text-foreground"
-              aria-label="Forward"
+              aria-label={t("Forward")}
             />
           }
         >
           <ForwardIcon className="size-3.5" />
         </PopoverTrigger>
         <PopoverContent align="center" side="top" className="w-64 p-2">
-          <p className="mb-2 text-xs text-muted-foreground">Forward to:</p>
+          <p className="mb-2 text-xs text-muted-foreground">{t("Forward to:")}</p>
           <div className="flex gap-1">
             <input
               type="text"
               value={forwardTarget}
               onChange={(e) => setForwardTarget(e.target.value)}
-              placeholder="Phone number or JID"
+              placeholder={t("Phone number or JID")}
               className="h-7 flex-1 min-w-0 rounded-md border border-border bg-background px-2 text-xs"
               autoFocus
             />
@@ -223,7 +225,7 @@ export function MessageActions({
               onClick={handleForward}
               disabled={!forwardTarget || forwardMutation.isPending}
             >
-              Forward
+              {t("Forward")}
             </Button>
           </div>
         </PopoverContent>
@@ -233,8 +235,8 @@ export function MessageActions({
         variant="ghost"
         size="icon"
         className={`size-7 ${isPinned ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
-        aria-label={isPinned ? "Unpin message" : "Pin message"}
-        title={isPinned ? "Unpin message" : "Pin message"}
+        aria-label={isPinned ? t("Unpin message") : t("Pin message")}
+        title={isPinned ? t("Unpin message") : t("Pin message")}
         disabled={pinMutation.isPending}
         onClick={handlePin}
       >
@@ -253,14 +255,14 @@ export function MessageActions({
                 variant="ghost"
                 size="icon"
                 className="size-7 text-muted-foreground hover:text-destructive"
-                aria-label="Delete"
+                aria-label={t("Delete")}
               />
             }
           >
             <Trash2Icon className="size-3.5" />
           </PopoverTrigger>
           <PopoverContent align="center" side="top" className="w-auto p-2">
-            <p className="mb-2 text-xs text-muted-foreground">Delete message?</p>
+            <p className="mb-2 text-xs text-muted-foreground">{t("Delete message?")}</p>
             <div className="flex gap-1">
               <Button
                 variant="outline"
@@ -268,7 +270,7 @@ export function MessageActions({
                 className="h-7 text-xs"
                 onClick={() => handleDelete(false)}
               >
-                Delete for me
+                {t("Delete for me")}
               </Button>
               <Button
                 variant="destructive"
@@ -276,7 +278,7 @@ export function MessageActions({
                 className="h-7 text-xs"
                 onClick={() => handleDelete(true)}
               >
-                Delete for everyone
+                {t("Delete for everyone")}
               </Button>
             </div>
           </PopoverContent>

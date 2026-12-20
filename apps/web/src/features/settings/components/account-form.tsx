@@ -11,6 +11,7 @@ import { Panel } from "@workspace/ui/components/panel"
 import { LoaderCircleIcon, TrashIcon, UploadIcon } from "lucide-react"
 import { toast } from "sonner"
 import type { AuthUser } from "@/lib/auth"
+import { useT } from "@/lib/i18n"
 
 function getInitials(name: string | null, email: string): string {
   const source = name?.trim() || email
@@ -37,6 +38,7 @@ export function AccountForm({
   const [image, setImage] = useState(user.avatarUrl ?? "")
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const t = useT()
 
   const dirty =
     name.trim() !== (user.name ?? "").trim() ||
@@ -54,7 +56,7 @@ export function AccountForm({
     e.target.value = ""
     if (!file) return
     if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file (JPG, PNG, WebP…).")
+      toast.error(t("Please choose an image file (JPG, PNG, WebP…)."))
       return
     }
     setUploading(true)
@@ -62,7 +64,7 @@ export function AccountForm({
       const url = await onUpload(file)
       setImage(url)
     } catch (err: any) {
-      toast.error(err?.message ?? "Couldn't upload that image.")
+      toast.error(t(err?.message ?? "Couldn't upload that image."))
     } finally {
       setUploading(false)
     }
@@ -77,7 +79,7 @@ export function AccountForm({
             <AvatarFallback className="text-base">{initials}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium">Profile photo</span>
+            <span className="text-sm font-medium">{t("Profile photo")}</span>
             <div className="flex items-center gap-2">
               <Button
                 type="button"
@@ -91,7 +93,7 @@ export function AccountForm({
                 ) : (
                   <UploadIcon />
                 )}
-                {uploading ? "Uploading…" : "Upload photo"}
+                {uploading ? t("Uploading…") : t("Upload photo")}
               </Button>
               {image && (
                 <Button
@@ -101,12 +103,12 @@ export function AccountForm({
                   onClick={() => setImage("")}
                 >
                   <TrashIcon />
-                  Remove
+                  {t("Remove")}
                 </Button>
               )}
             </div>
             <span className="text-xs text-muted-foreground">
-              JPG, PNG or WebP, up to 5 MB.
+              {t("JPG, PNG or WebP, up to 5 MB.")}
             </span>
           </div>
         </div>
@@ -121,17 +123,17 @@ export function AccountForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="account-name">Name</Label>
+            <Label htmlFor="account-name">{t("Name")}</Label>
             <Input
               id="account-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
+              placeholder={t("Your name")}
               required
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="account-email">Email</Label>
+            <Label htmlFor="account-email">{t("Email")}</Label>
             <Input id="account-email" value={user.email} disabled readOnly />
           </div>
         </div>
@@ -142,7 +144,7 @@ export function AccountForm({
           type="submit"
           disabled={!dirty || pending || uploading || !name.trim()}
         >
-          {pending ? "Saving…" : "Save changes"}
+          {pending ? t("Saving…") : t("Save changes")}
         </Button>
       </div>
     </form>

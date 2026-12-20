@@ -18,6 +18,8 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { UserXIcon } from "lucide-react"
 import { useState } from "react"
+import { useT } from "@/lib/i18n"
+import { roleLabel } from "@/lib/i18n/labels"
 
 export interface Member {
   memberId: string
@@ -45,10 +47,11 @@ export function MembersList({
   onChangeRole: (memberId: string, role: string) => void
   onRemove: (memberId: string) => void
 }) {
+  const t = useT()
   const [removing, setRemoving] = useState<Member | null>(null)
 
   if (members.length === 0) {
-    return <p className="p-5 text-sm text-muted-foreground">No members yet.</p>
+    return <p className="p-5 text-sm text-muted-foreground">{t("No members yet.")}</p>
   }
 
   return (
@@ -67,7 +70,7 @@ export function MembersList({
                   {m.name}{" "}
                   {isSelf && (
                     <span className="text-xs font-normal text-muted-foreground">
-                      (you)
+                      {t("(you)")}
                     </span>
                   )}
                 </p>
@@ -87,7 +90,7 @@ export function MembersList({
                   <SelectContent>
                     {roles.map((r) => (
                       <SelectItem key={r.id} value={r.name}>
-                        {r.name}
+                        {roleLabel(r.name, t)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -99,8 +102,8 @@ export function MembersList({
                   onClick={() => setRemoving(m)}
                   title={
                     isOwner
-                      ? "The workspace owner can't be removed"
-                      : "Remove from workspace"
+                      ? t("The workspace owner can't be removed")
+                      : t("Remove from workspace")
                   }
                 >
                   <UserXIcon />
@@ -117,21 +120,24 @@ export function MembersList({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove {removing?.name}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("Remove {name}?", { name: removing?.name ?? "" })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              They&rsquo;ll immediately lose access to this workspace. You can
-              invite them again later.
+              {t(
+                "They'll immediately lose access to this workspace. You can invite them again later."
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (removing) onRemove(removing.memberId)
                 setRemoving(null)
               }}
             >
-              Remove
+              {t("Remove")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

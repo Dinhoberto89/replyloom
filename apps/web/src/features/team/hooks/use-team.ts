@@ -22,6 +22,7 @@ import { sendEmail } from "@/lib/resend"
 import { toEpochSeconds } from "@/lib/dates"
 import { requirePermission, requireWorkspaceAccess } from "@/lib/auth"
 import { getSessionCached } from "@/lib/session-cache"
+import { st } from "@/lib/i18n/server"
 
 function getDb() {
   return createDb(env.DB)
@@ -242,8 +243,8 @@ export const deleteRole = createServerFn({ method: "POST" })
         )
         .get()
       if (inUse)
-        throw new Error(
-          `"${role.name}" is still assigned to a team member — reassign them first.`
+        throw new UserFacingError(
+          st("\"{name}\" is still assigned to a team member — reassign them first.", { name: role.name })
         )
 
       await db
@@ -388,15 +389,16 @@ export const inviteMember = createServerFn({ method: "POST" })
         .get()
 
       const acceptUrl = `${env.BETTER_AUTH_URL}/accept-invite?id=${invite.id}`
+      const orgName = org.name.replace(/[\r\n]+/g, " ")
       await sendEmail({
         to: email,
-        subject: `You've been invited to join ${org.name.replace(/[\r\n]+/g, " ")}`,
+        subject: st("You've been invited to join {org}", { org: orgName }),
         html: `
         <div style="font-family:sans-serif;max-width:480px;margin:0 auto">
-          <h2>You're invited to ${escapeHtml(org.name)}</h2>
-          <p>You've been invited to join as <strong>${escapeHtml(data.role)}</strong>.</p>
-          <p><a href="${acceptUrl}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">Accept invitation</a></p>
-          <p style="color:#666;font-size:13px">This invite expires in 7 days. If the button doesn't work, copy this link: ${acceptUrl}</p>
+          <h2>${st("You've been invited to join {org}", { org: escapeHtml(org.name) })}</h2>
+          <p>${st("You've been invited to join as {role}", { role: `<strong>${escapeHtml(data.role)}</strong>` })}</p>
+          <p><a href="${acceptUrl}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">${st("Accept invitation")}</a></p>
+          <p style="color:#666;font-size:13px">${st("This invite expires in 7 days. If the button doesn't work, copy this link:")} ${acceptUrl}</p>
         </div>
       `,
       })

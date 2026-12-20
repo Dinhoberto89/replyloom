@@ -16,6 +16,7 @@ import {
   FormMessage,
 } from "@workspace/ui/components/form"
 import { GoogleIcon } from "@/components/google-icon"
+import { useT } from "@/lib/i18n"
 
 export const Route = createFileRoute("/_auth/login")({
   component: LoginPage,
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_auth/login")({
 
 function LoginPage() {
   const navigate = useNavigate()
+  const t = useT()
   const { inviteId } = useSearch({ from: "/_auth/login" })
 
   const form = useForm<LoginInput>({
@@ -38,7 +40,7 @@ function LoginPage() {
       await login({ data: { ...data, inviteId } })
       navigate({ to: "/inbox" })
     } catch (err: any) {
-      toast.error(err?.message ?? "Login failed")
+      toast.error(t(err?.message ?? "Login failed"))
     }
   }
 
@@ -46,10 +48,10 @@ function LoginPage() {
     <div>
       <div className="mb-6 text-center">
         <h1 className="mb-1 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-          Welcome back
+          {t("Welcome back")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Sign in to your Replyloom workspace
+          {t("Sign in to your Replyloom workspace")}
         </p>
       </div>
 
@@ -57,16 +59,16 @@ function LoginPage() {
         type="button"
         variant="outline"
         disabled
-        title="Google sign-in is coming soon"
+        title={t("Google sign-in is coming soon")}
         className="mb-4 w-full gap-3 rounded-full"
       >
         <GoogleIcon className="text-lg" />
-        Continue with Google
+        {t("Continue with Google")}
       </Button>
 
       <div className="relative mb-6 flex items-center">
         <div className="grow border-t border-border" />
-        <span className="px-4 text-sm text-muted-foreground">or</span>
+        <span className="px-4 text-sm text-muted-foreground">{t("or")}</span>
         <div className="grow border-t border-border" />
       </div>
 
@@ -77,12 +79,12 @@ function LoginPage() {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>{t("Email")}</FormLabel>
                 <FormControl>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="you@example.com"
+                    placeholder={t("you@example.com")}
                     {...field}
                   />
                 </FormControl>
@@ -95,7 +97,7 @@ function LoginPage() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Password</FormLabel>
+                <FormLabel>{t("Password")}</FormLabel>
                 <FormControl>
                   <Input
                     id="password"
@@ -114,16 +116,16 @@ function LoginPage() {
             disabled={form.formState.isSubmitting}
             className="mt-1 w-full rounded-full bg-gradient-to-b from-primary to-primary/80 py-3.5 shadow-sm hover:opacity-90 active:scale-[0.98]"
           >
-            {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
+            {form.formState.isSubmitting ? t("Signing in...") : t("Sign in")}
           </Button>
 
           <p className="mt-1 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
+            {t("Don't have an account?")}{" "}
             <a
               href={inviteId ? `/signup?inviteId=${inviteId}` : "/signup"}
               className="font-semibold text-foreground hover:underline"
             >
-              Sign up
+              {t("Sign up")}
             </a>
           </p>
         </form>

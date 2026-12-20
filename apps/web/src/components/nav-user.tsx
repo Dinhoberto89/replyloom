@@ -23,15 +23,20 @@ import {
   EllipsisVerticalIcon,
   CircleUserRoundIcon,
   BellIcon,
+  GlobeIcon,
   LogOutIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 import { logout } from "@/lib/auth"
 import type { AuthUser } from "@/lib/auth"
+import { useI18n } from "@/lib/i18n"
+import { useState } from "react"
 
 export function NavUser({ user }: { user: AuthUser }) {
   const { isMobile } = useSidebar()
   const navigate = useNavigate()
+  const { t } = useI18n()
+  const [loggingOut, setLoggingOut] = useState(false)
 
   // `user` is typed as always-present because _app.tsx's beforeLoad
   // redirects to /login whenever getCurrentUser() can't resolve one --
@@ -44,10 +49,13 @@ export function NavUser({ user }: { user: AuthUser }) {
   if (!user) return null
 
   async function handleLogout() {
+    if (loggingOut) return
+    setLoggingOut(true)
     try {
       await logout()
     } catch (err: any) {
-      toast.error(err?.message ?? "Couldn't sign you out. Please try again.")
+      setLoggingOut(false)
+      toast.error(t(err?.message ?? "Couldn't sign you out. Please try again."))
       return
     }
     navigate({ to: "/login" })
@@ -81,7 +89,7 @@ export function NavUser({ user }: { user: AuthUser }) {
             </Avatar>
             <div className="grid flex-1 text-start text-sm leading-tight">
               <span className="truncate font-medium">
-                {user.name ?? "User"}
+                {user.name ?? t("User")}
               </span>
               <span className="truncate text-xs text-sidebar-foreground">
                 {user.email}
@@ -109,7 +117,7 @@ export function NavUser({ user }: { user: AuthUser }) {
                   </Avatar>
                   <div className="grid flex-1 text-start text-sm leading-tight">
                     <span className="truncate font-medium text-popover-foreground">
-                      {user.name ?? "User"}
+                      {user.name ?? t("User")}
                     </span>
                     <span className="truncate text-xs text-popover-foreground">
                       {user.email}
@@ -124,7 +132,7 @@ export function NavUser({ user }: { user: AuthUser }) {
                 render={<Link to="/account" search={{ tab: "profile" }} />}
               >
                 <CircleUserRoundIcon />
-                Account
+                {t("Account")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 render={
@@ -132,13 +140,21 @@ export function NavUser({ user }: { user: AuthUser }) {
                 }
               >
                 <BellIcon />
-                Notifications
+                {t("Notifications")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={
+                  <Link to="/account" search={{ tab: "preferences" }} />
+                }
+              >
+                <GlobeIcon />
+                {t("Preferences")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout}>
+            <DropdownMenuItem onClick={handleLogout} disabled={loggingOut}>
               <LogOutIcon />
-              Log out
+              {t("Log out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

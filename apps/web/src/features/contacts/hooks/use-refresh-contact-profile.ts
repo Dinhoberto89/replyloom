@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { serverRefreshProfile } from "@/lib/wa-server"
 import { updateContactProfile } from "./use-contacts"
+import { useI18n } from "@/lib/i18n"
 
 /**
  * Fetches a contact's real WhatsApp photo + "about" status straight from
@@ -12,6 +13,7 @@ import { updateContactProfile } from "./use-contacts"
  */
 export function useRefreshContactProfile(workspaceId: string) {
   const queryClient = useQueryClient()
+  const { t } = useI18n()
 
   return useMutation({
     mutationFn: async ({
@@ -43,8 +45,10 @@ export function useRefreshContactProfile(workspaceId: string) {
     onError: (err: any) => {
       console.error("refreshProfile failed:", err)
       toast.error(
-        err?.message ||
-          "Couldn't refresh this contact's photo/about. Please try again."
+        t(
+          err?.message ||
+            "Couldn't refresh this contact's photo/about. Please try again."
+        )
       )
     },
   })

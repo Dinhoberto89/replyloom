@@ -43,10 +43,12 @@ import {
 } from "@/features/agent/hooks/use-agent"
 import type {KnowledgeDoc} from "@/features/agent/hooks/use-agent";
 import { extractTextFromDocument } from "@/features/agent/lib/extract-document"
+import { useI18n } from "@/lib/i18n"
 
 const MAX_DOC_CHARS = 100_000
 
 export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useI18n()
   const queryClient = useQueryClient()
 
   const kbQuery = useQuery({
@@ -69,10 +71,10 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
       setSource(name)
       setText(extracted)
       toast.success(
-        `Loaded ${file.name}${extracted.length >= MAX_DOC_CHARS - 1_000 ? ` — over the ${MAX_DOC_CHARS.toLocaleString()}-char limit, trim it before ingesting.` : " — review then Ingest"}`
+        t(`Loaded ${file.name}${extracted.length >= MAX_DOC_CHARS - 1_000 ? ` — over the ${MAX_DOC_CHARS.toLocaleString(locale)}-char limit, trim it before ingesting.` : " — review then Ingest"}`)
       )
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't read that file.")
+      toast.error(err instanceof Error ? t(err.message) : t("Couldn't read that file."))
     } finally {
       setLoadingDoc(false)
       if (fileInputRef.current) fileInputRef.current.value = ""
@@ -91,9 +93,9 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
         queryKey: ["agent-knowledge", workspaceId],
       })
       toast.success(
-        `Ingested ${res?.chunks ?? 0} chunk(s) into the knowledge base${
+        t(`Ingested ${res?.chunks ?? 0} chunk(s) into the knowledge base${
           res?.deleted ? `, replaced ${res.deleted} old` : ""
-        }`
+        }`)
       )
       setSource("")
       setDocId("")
@@ -114,7 +116,7 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
       queryClient.invalidateQueries({
         queryKey: ["agent-knowledge", workspaceId],
       })
-      toast.success("Document removed from the knowledge base")
+      toast.success(t("Document removed from the knowledge base"))
     },
   })
 
@@ -127,29 +129,28 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <BookOpenIcon className="size-4 text-primary" />
-            <h2 className="text-lg font-semibold">Knowledge base</h2>
+            <h2 className="text-lg font-semibold">{t("Knowledge base")}</h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            Documents your agent can answer from. The agent only ever answers
-            from this content — anything else gets handed to a human.
+            {t("Documents your agent can answer from. The agent only ever answers from this content — anything else gets handed to a human.")}
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="kb-source">Source name</Label>
+            <Label htmlFor="kb-source">{t("Source name")}</Label>
             <Input
               id="kb-source"
-              placeholder="e.g. shipping-policy"
+              placeholder={t("e.g. shipping-policy")}
               value={source}
               onChange={(e) => setSource(e.target.value)}
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="kb-docid">Document ID (optional)</Label>
+            <Label htmlFor="kb-docid">{t("Document ID (optional)")}</Label>
             <Input
               id="kb-docid"
-              placeholder="Re-uploading the same ID replaces it"
+              placeholder={t("Re-uploading the same ID replaces it")}
               value={docId}
               onChange={(e) => setDocId(e.target.value)}
             />
@@ -157,18 +158,18 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="kb-text">Document content</Label>
+          <Label htmlFor="kb-text">{t("Document content")}</Label>
           <Textarea
             id="kb-text"
             className="min-h-40"
-            placeholder="Paste the doc the agent should know — policies, FAQs, product specs…"
+            placeholder={t("Paste the doc the agent should know — policies, FAQs, product specs…")}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">
-              {text.length.toLocaleString()} / {MAX_DOC_CHARS.toLocaleString()}{" "}
-              characters
+              {text.length.toLocaleString(locale)} / {MAX_DOC_CHARS.toLocaleString(locale)}{" "}
+              {t("characters")}
             </p>
             <div className="flex gap-2">
               <input
@@ -189,7 +190,7 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
                 ) : (
                   <UploadIcon />
                 )}
-                Upload file
+                {t("Upload file")}
               </Button>
               <Button
                 onClick={() =>
@@ -206,7 +207,7 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
                   <Loader2Icon className="animate-spin" />
                 )}
                 <PlusIcon />
-                Ingest document
+                {t("Ingest document")}
               </Button>
             </div>
           </div>
@@ -222,10 +223,9 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
               <EmptyMedia variant="icon">
                 <BookOpenIcon />
               </EmptyMedia>
-              <EmptyTitle>No documents yet</EmptyTitle>
+              <EmptyTitle>{t("No documents yet")}</EmptyTitle>
               <EmptyDescription>
-                Ingest your policies and FAQs above so the agent can answer
-                from them.
+                {t("Ingest your policies and FAQs above so the agent can answer from them.")}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -233,9 +233,9 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Source</TableHead>
-                <TableHead>Document ID</TableHead>
-                <TableHead>Chunks</TableHead>
+                <TableHead>{t("Source")}</TableHead>
+                <TableHead>{t("Document ID")}</TableHead>
+                <TableHead>{t("Chunks")}</TableHead>
                 <TableHead className="text-right">{""}</TableHead>
               </TableRow>
             </TableHeader>
@@ -260,17 +260,15 @@ export function AgentKnowledgePanel({ workspaceId }: { workspaceId: string }) {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Remove document?</AlertDialogTitle>
+                          <AlertDialogTitle>{t("Remove document?")}</AlertDialogTitle>
                           <AlertDialogDescription>
-                            &ldquo;{d.source}&rdquo; ({d.chunks} chunk
-                            {d.chunks === 1 ? "" : "s"}) will stop being used
-                            as grounding. This can&rsquo;t be undone.
+                            {t("“{source}” ({chunks} chunk{s}) will stop being used as grounding. This can't be undone.", { source: d.source, chunks: d.chunks, s: d.chunks === 1 ? "" : "s" })}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                           <AlertDialogAction onClick={() => deleteMutation.mutate(d)}>
-                            Remove
+                            {t("Remove")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>

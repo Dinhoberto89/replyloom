@@ -30,6 +30,7 @@ import {
 import { waApi } from "@/lib/wa-api"
 import { TemplateBody } from "./template-body"
 import type { TemplateMediaType } from "../hooks/use-templates"
+import { useI18n } from "@/lib/i18n"
 
 export interface TemplateRow {
   id: string
@@ -63,6 +64,7 @@ export function TemplateList({
   onDelete: (id: string) => void
   onEdit: (template: TemplateRow) => void
 }) {
+  const { t } = useI18n()
   if (templates.length === 0) {
     return (
       <Empty className="py-10">
@@ -70,10 +72,9 @@ export function TemplateList({
           <EmptyMedia variant="icon">
             <FileTextIcon />
           </EmptyMedia>
-          <EmptyTitle>No templates yet</EmptyTitle>
+          <EmptyTitle>{t("No templates yet")}</EmptyTitle>
           <EmptyDescription>
-            Create one to quick-insert in the composer or reuse across
-            broadcasts.
+            {t("Create one to quick-insert in the composer or reuse across broadcasts.")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -82,21 +83,21 @@ export function TemplateList({
 
   return (
     <div className="flex flex-col gap-2 p-1">
-      {templates.map((t) => (
+      {templates.map((template) => (
         <div
-          key={t.id}
+          key={template.id}
           className="group flex items-start gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:border-foreground/15"
         >
-          {t.mediaKey ? (
-            t.mediaType === "image" ? (
+          {template.mediaKey ? (
+            template.mediaType === "image" ? (
               <img
-                src={waApi.mediaUrl(t.mediaKey)}
-                alt={t.name}
+                src={waApi.mediaUrl(template.mediaKey)}
+                alt={template.name}
                 className="mt-0.5 size-12 shrink-0 rounded-lg border border-border object-cover"
               />
             ) : (
               <div className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
-                <AttachmentIcon mediaType={t.mediaType!} />
+                <AttachmentIcon mediaType={template.mediaType!} />
               </div>
             )
           ) : (
@@ -107,24 +108,24 @@ export function TemplateList({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <p className="truncate text-sm font-medium">{t.name}</p>
-              {t.shortcut && (
+              <p className="truncate text-sm font-medium">{template.name}</p>
+              {template.shortcut && (
                 <Badge variant="outline" className="shrink-0 text-[10px]">
-                  /{t.shortcut}
+                  /{template.shortcut}
                 </Badge>
               )}
             </div>
             <div className="mt-1 truncate text-sm text-muted-foreground">
-              {t.body ? (
-                <TemplateBody body={t.body} />
-              ) : t.mediaKey ? (
-                "Attachment only"
+              {template.body ? (
+                <TemplateBody body={template.body} />
+              ) : template.mediaKey ? (
+                t("Attachment only")
               ) : (
                 "\u2014"
               )}
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Used {t.usageCount} {t.usageCount === 1 ? "time" : "times"}
+              {t("Used {count} time", { count: template.usageCount })}
             </p>
           </div>
 
@@ -133,8 +134,8 @@ export function TemplateList({
               variant="ghost"
               size="icon"
               className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-              aria-label={`Edit template "${t.name}"`}
-              onClick={() => onEdit(t)}
+              aria-label={t("Edit template \"{name}\"", { name: template.name })}
+              onClick={() => onEdit(template)}
             >
               <PencilIcon className="size-4" />
             </Button>
@@ -152,16 +153,15 @@ export function TemplateList({
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete template?</AlertDialogTitle>
+                  <AlertDialogTitle>{t("Delete template?")}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will permanently delete "{t.name}". This can't be
-                    undone.
+                    {t("This will permanently delete \"{name}\". This can't be undone.", { name: template.name })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => onDelete(t.id)}>
-                    Delete
+                  <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => onDelete(template.id)}>
+                    {t("Delete")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

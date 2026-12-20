@@ -11,8 +11,10 @@ import {
   
 } from "@/features/agent/hooks/use-agent"
 import type {AgentReplyResult} from "@/features/agent/hooks/use-agent";
+import { useI18n } from "@/lib/i18n"
 
 export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
+  const { t } = useI18n()
   const configQuery = useQuery({
     queryKey: ["agent-config", workspaceId],
     queryFn: () => getAgentConfig({ data: { workspaceId } }),
@@ -39,17 +41,16 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <SparklesIcon className="size-4 text-primary" />
-            <h2 className="text-lg font-semibold">Try it</h2>
+            <h2 className="text-lg font-semibold">{t("Try it")}</h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            Send a sample customer message and preview the real pipeline —
-            intent check, knowledge base, tools.
+            {t("Send a sample customer message and preview the real pipeline — intent check, knowledge base, tools.")}
           </p>
         </div>
 
         <div className="flex gap-2">
           <Input
-            placeholder='e.g. "Where is my order?"'
+            placeholder={t('e.g. "Where is my order?"')}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={(e) => {
@@ -62,13 +63,13 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
             ) : (
               <SendIcon />
             )}
-            Test
+            {t("Test")}
           </Button>
         </div>
 
         {!enabled && (
           <p className="text-xs text-muted-foreground">
-            The agent is off — turn it on in the panel above to test it.
+            {t("The agent is off — turn it on in the panel above to test it.")}
           </p>
         )}
 
@@ -77,7 +78,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
         )}
         {testMutation.isError && (
           <p className="text-sm text-destructive">
-            {(testMutation.error).message}
+            {t((testMutation.error).message)}
           </p>
         )}
       </div>
@@ -86,6 +87,7 @@ export function AgentTestPanel({ workspaceId }: { workspaceId: string }) {
 }
 
 function ReplyResult({ result }: { result: AgentReplyResult }) {
+  const { t } = useI18n()
   // `result` is a `res as AgentReplyResult` cast on a raw worker-fetch
   // response (use-agent.ts) -- the interface's `usedTools`/`usedContext`
   // arrays are declared required, but nothing actually guarantees the
@@ -94,27 +96,28 @@ function ReplyResult({ result }: { result: AgentReplyResult }) {
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/40 p-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        {result.cached && <Badge variant="outline">Cached</Badge>}
+        {result.cached && <Badge variant="outline">{t("Cached")}</Badge>}
         {result.blocked && (
-          <Badge variant="secondary">Refused — {result.blockReason}</Badge>
+          <Badge variant="secondary">{t("Refused — ")}{result.blockReason}</Badge>
         )}
         {result.usedTools?.length > 0 && (
           <Badge variant="outline">
-            Tools: {result.usedTools.join(", ")}
+            {t("Tools: ")}{result.usedTools.join(", ")}
           </Badge>
         )}
         {result.usedContext?.length > 0 && (
           <Badge variant="outline">
-            {result.usedContext.length} source
-            {result.usedContext.length === 1 ? "" : "s"}
+            {result.usedContext.length === 1
+              ? t("{count} source", { count: 1 })
+              : t("{count} sources", { count: result.usedContext.length })}
           </Badge>
         )}
         {!result.blocked && !result.usedTools?.length && !result.usedContext?.length && (
-          <Badge variant="outline">Prompt only</Badge>
+          <Badge variant="outline">{t("Prompt only")}</Badge>
         )}
       </div>
       {/* eslint-enable @typescript-eslint/no-unnecessary-condition */}
-      <p className="whitespace-pre-wrap text-sm">{result.text || "(no reply)"}</p>
+      <p className="whitespace-pre-wrap text-sm">{result.text || t("(no reply)")}</p>
     </div>
   )
 }

@@ -18,6 +18,14 @@ import {
 import { waApi } from "@/lib/wa-api"
 import { cn } from "@workspace/ui/lib/utils"
 import type { MediaAssetType } from "../hooks/use-media-assets"
+import { useI18n } from "@/lib/i18n"
+
+const MEDIA_TYPE_LABEL: Record<MediaAssetType, string> = {
+  image: "Image",
+  video: "Video",
+  audio: "Audio",
+  document: "Document",
+}
 
 export type AssetFilter = "all" | MediaAssetType
 
@@ -90,6 +98,7 @@ export function MediaAssetGrid({
   onFilterChange: (filter: AssetFilter) => void
   onSelect: (id: string) => void
 }) {
+  const { t } = useI18n()
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return assets.filter((a) => {
@@ -106,7 +115,7 @@ export function MediaAssetGrid({
           <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="ps-8"
-            placeholder="Search by file name…"
+            placeholder={t("Search by file name…")}
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
           />
@@ -123,7 +132,7 @@ export function MediaAssetGrid({
               )}
             >
               {f.icon && <f.icon className="size-3.5" />}
-              {f.label}
+              {t(f.label)}
             </button>
           ))}
         </div>
@@ -144,17 +153,16 @@ export function MediaAssetGrid({
               </EmptyMedia>
               {assets.length === 0 ? (
                 <>
-                  <EmptyTitle>Nothing uploaded yet</EmptyTitle>
+                  <EmptyTitle>{t("Nothing uploaded yet")}</EmptyTitle>
                   <EmptyDescription>
-                    Upload an image, video, audio, or document — it&apos;ll be
-                    attached and saved to the gallery.
+                    {t("Upload an image, video, audio, or document — it'll be attached and saved to the gallery.")}
                   </EmptyDescription>
                 </>
               ) : (
                 <>
-                  <EmptyTitle>Nothing matches</EmptyTitle>
+                  <EmptyTitle>{t("Nothing matches")}</EmptyTitle>
                   <EmptyDescription>
-                    Try a different search or filter.
+                    {t("Try a different search or filter.")}
                   </EmptyDescription>
                 </>
               )}
@@ -193,7 +201,7 @@ export function MediaAssetGrid({
                     )}
                     {!isSelected && a.mediaType !== "image" && (
                       <span className="absolute end-2 top-2 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-medium text-white capitalize backdrop-blur-sm">
-                        {a.mediaType}
+                        {t(MEDIA_TYPE_LABEL[a.mediaType])}
                       </span>
                     )}
                   </div>

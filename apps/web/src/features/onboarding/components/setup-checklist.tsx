@@ -15,6 +15,7 @@ import {
 import { getSessions } from "@/features/integrations/hooks/use-sessions"
 import { getAutoReplyRules } from "@/features/settings/hooks/use-settings"
 import { getConversationsPage } from "@/features/inbox/hooks/use-conversations"
+import { useI18n } from "@/lib/i18n"
 
 interface Step {
   id: string
@@ -45,6 +46,7 @@ function writeDismissed(workspaceId: string, value: boolean) {
 
 export function SetupChecklist() {
   const { workspaceId } = useRouteContext({ from: "/_app" })
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(true)
   const [dismissed, setDismissed] = useState(() => readDismissed(workspaceId))
 
@@ -75,24 +77,24 @@ export function SetupChecklist() {
   const steps: Step[] = [
     {
       id: "integration",
-      title: "Connect a WhatsApp number",
-      description: "Link your business number to start sending and receiving.",
+      title: t("Connect a WhatsApp number"),
+      description: t("Link your business number to start sending and receiving."),
       icon: SmartphoneIcon,
       href: "/integrations",
       done: hasIntegrations,
     },
     {
       id: "conversation",
-      title: "Receive your first message",
-      description: "Send yourself a test message to see it appear in the inbox.",
+      title: t("Receive your first message"),
+      description: t("Send yourself a test message to see it appear in the inbox."),
       icon: MessageSquareIcon,
       href: "/inbox",
       done: hasConversations,
     },
     {
       id: "auto-reply",
-      title: "Set up auto-replies",
-      description: "Reply to keywords automatically — no coding needed.",
+      title: t("Set up auto-replies"),
+      description: t("Reply to keywords automatically — no coding needed."),
       icon: SparklesIcon,
       href: "/automation",
       done: hasAutoReplies,
@@ -129,14 +131,14 @@ export function SetupChecklist() {
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-foreground">
-            Get started with Replyloom
+            {t("Get started with Replyloom")}
           </h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {loading
-              ? "Loading…"
+              ? t("Loading…")
               : allDone
-                ? "All done — you're ready to go!"
-                : `${completedCount} of ${steps.length} done — a couple more steps and you're ready.`}
+                ? t("All done — you're ready to go!")
+                : t("{completedCount} of {stepsLength} done — a couple more steps and you're ready.", { completedCount, stepsLength: steps.length })}
           </p>
         </div>
         <div className="flex items-center gap-1">
@@ -145,7 +147,7 @@ export function SetupChecklist() {
             size="icon"
             className="size-7"
             onClick={() => setExpanded((v) => !v)}
-            aria-label={expanded ? "Collapse checklist" : "Expand checklist"}
+            aria-label={expanded ? t("Collapse checklist") : t("Expand checklist")}
           >
             {expanded ? (
               <ChevronDownIcon className="size-4" />
@@ -158,7 +160,7 @@ export function SetupChecklist() {
             size="icon"
             className="size-7"
             onClick={() => setDismissed(true)}
-            aria-label="Dismiss checklist"
+            aria-label={t("Dismiss checklist")}
           >
             <XIcon className="size-4" />
           </Button>

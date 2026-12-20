@@ -10,8 +10,10 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { getSendingLimits } from "@/features/broadcasts/hooks/use-broadcasts"
+import { useI18n } from "@/lib/i18n"
 
 export function SendingLimitsPanel({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useI18n()
   const { data: limits = [], isLoading } = useQuery({
     queryKey: ["sending-limits", workspaceId],
     queryFn: () => getSendingLimits({ data: { workspaceId } }),
@@ -21,34 +23,32 @@ export function SendingLimitsPanel({ workspaceId }: { workspaceId: string }) {
   return (
     <Panel className="flex w-full flex-col gap-4 p-4">
       <div>
-        <h3 className="font-medium">Daily sending limit per number</h3>
+        <h3 className="font-medium">{t("Daily sending limit per number")}</h3>
         <p className="text-xs text-muted-foreground">
-          New numbers warm up gradually: 10% of the full limit for the first 3 days, then 25%,
-          50%, 75%, and 100% after 4 weeks. Broadcast messages over today&apos;s limit wait and
-          go out the next day. They are never dropped.
+          {t("New numbers warm up gradually: 10% of the full limit for the first 3 days, then 25%, 50%, 75%, and 100% after 4 weeks. Broadcast messages over today's limit wait and go out the next day. They are never dropped.")}
         </p>
       </div>
 
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Number</TableHead>
-            <TableHead>Age</TableHead>
-            <TableHead>Warm-up</TableHead>
-            <TableHead className="w-64">Sent today</TableHead>
+            <TableHead>{t("Number")}</TableHead>
+            <TableHead>{t("Age")}</TableHead>
+            <TableHead>{t("Warm-up")}</TableHead>
+            <TableHead className="w-64">{t("Sent today")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading ? (
             <TableRow>
               <TableCell colSpan={4} className="h-16 text-center text-sm text-muted-foreground">
-                Loading...
+                {t("Loading...")}
               </TableCell>
             </TableRow>
           ) : limits.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="h-16 text-center text-sm text-muted-foreground">
-                No WhatsApp numbers connected yet.
+                {t("No WhatsApp numbers connected yet.")}
               </TableCell>
             </TableRow>
           ) : (
@@ -65,9 +65,9 @@ export function SendingLimitsPanel({ workspaceId }: { workspaceId: string }) {
                   </TableCell>
                   <TableCell>
                     {l.warmUpPercent >= 100 ? (
-                      <Badge variant="outline">Fully warmed</Badge>
+                      <Badge variant="outline">{t("Fully warmed")}</Badge>
                     ) : (
-                      <Badge variant="secondary">{l.warmUpPercent}% of limit</Badge>
+                      <Badge variant="secondary">{t("{pct}% of limit", { pct: l.warmUpPercent })}</Badge>
                     )}
                   </TableCell>
                   <TableCell>
@@ -78,8 +78,8 @@ export function SendingLimitsPanel({ workspaceId }: { workspaceId: string }) {
                         </span>
                         <span className="text-muted-foreground">
                           {l.remainingToday === 0 && l.resetsAt
-                            ? `resets ${new Date(l.resetsAt * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
-                            : `${l.remainingToday} left`}
+                            ? t("resets {time}", { time: new Date(l.resetsAt * 1000).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) })
+                            : t("{remaining} left", { remaining: l.remainingToday })}
                         </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">

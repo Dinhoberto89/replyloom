@@ -13,6 +13,8 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { XIcon, MailIcon } from "lucide-react"
 import { Panel } from "@workspace/ui/components/panel"
+import { useT } from "@/lib/i18n"
+import { roleLabel } from "@/lib/i18n/labels"
 
 export interface PendingInvitation {
   id: string
@@ -28,6 +30,7 @@ export function InvitationsList({
   invitations: PendingInvitation[]
   onCancel: (id: string) => void
 }) {
+  const t = useT()
   const [canceling, setCanceling] = useState<PendingInvitation | null>(null)
 
   if (invitations.length === 0) return null
@@ -36,7 +39,7 @@ export function InvitationsList({
     <>
       <div className="flex flex-col gap-1">
         <p className="px-1 text-xs font-medium text-muted-foreground">
-          Pending invitations
+          {t("Pending invitations")}
         </p>
         <Panel className="divide-y divide-border">
           {invitations.map((inv) => (
@@ -49,13 +52,15 @@ export function InvitationsList({
                 <div>
                   <p className="text-sm font-medium">{inv.email}</p>
                   <p className="text-xs text-muted-foreground">
-                    Invited as {inv.role ?? "Viewer"}
+                    {t("Invited as {role}", {
+                      role: roleLabel(inv.role ?? "Viewer", t),
+                    })}
                   </p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Badge variant="secondary" className="text-[10px]">
-                  Pending
+                  {t("Pending")}
                 </Badge>
                 <Button
                   variant="ghost"
@@ -77,21 +82,23 @@ export function InvitationsList({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Cancel invitation to {canceling?.email}?
+              {t("Cancel invitation to {email}?", {
+                email: canceling?.email ?? "",
+              })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              The invite link they were sent will stop working.
+              {t("The invite link they were sent will stop working.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{t("Keep it")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (canceling) onCancel(canceling.id)
                 setCanceling(null)
               }}
             >
-              Cancel invite
+              {t("Cancel invite")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

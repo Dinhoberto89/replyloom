@@ -31,6 +31,7 @@ import {
 } from "@/features/media/components/media-asset-grid"
 import type { AssetFilter } from "@/features/media/components/media-asset-grid"
 import { shownOf, totalOf } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
 
 export type AttachmentType = "image" | "video" | "audio" | "document"
 
@@ -76,6 +77,7 @@ export function MediaSendDialog({
   const [sending, setSending] = useState(false)
   const [galleryQuery, setGalleryQuery] = useState("")
   const [galleryFilter, setGalleryFilter] = useState<AssetFilter>("all")
+  const { t } = useI18n()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const captionRef = useRef<HTMLTextAreaElement>(null)
   const hasGallery = !!workspaceId
@@ -205,40 +207,39 @@ export function MediaSendDialog({
         className="mx-auto flex max-h-[88vh] flex-col gap-0 rounded-t-2xl p-0 sm:max-w-lg"
       >
         <SheetHeader className="border-b p-5 pb-4 text-start">
-          <SheetTitle>Send media</SheetTitle>
+          <SheetTitle>{t("Send media")}</SheetTitle>
           <SheetDescription>
-            Upload a new file or pick one from your gallery — any type, PDFs
-            included.
+            {t("Upload a new file or pick one from your gallery — any type, PDFs included.")}
           </SheetDescription>
         </SheetHeader>
 
         <div className="overflow-y-auto">
         <div className="flex w-fit gap-1 rounded-xl bg-muted p-1 mx-5 mt-4">
           {[
-            { key: "upload" as const, label: "Upload", icon: UploadIcon },
+            { key: "upload" as const, label: t("Upload"), icon: UploadIcon },
             ...(hasGallery
               ? [
                   {
                     key: "gallery" as const,
-                    label: "Gallery",
+                    label: t("Gallery"),
                     icon: FolderOpenIcon,
                   },
                 ]
               : []),
-          ].map((t) => (
+          ].map((item) => (
             <button
-              key={t.key}
+              key={item.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => setTab(item.key)}
               className={cn(
                 "flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors",
-                tab === t.key
+                tab === item.key
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <t.icon className="size-4" />
-              {t.label}
+              <item.icon className="size-4" />
+              {item.label}
             </button>
           ))}
         </div>
@@ -259,7 +260,7 @@ export function MediaSendDialog({
                   onClick={() => fileInputRef.current?.click()}
                   disabled={sending}
                 >
-                  <UploadIcon /> Choose a different file…
+                  <UploadIcon /> {t("Choose a different file…")}
                 </Button>
                 <input
                   ref={fileInputRef}
@@ -280,11 +281,10 @@ export function MediaSendDialog({
               >
                 <UploadIcon className="size-8" />
                 <span className="text-sm font-medium">
-                  Click to upload a file
+                  {t("Click to upload a file")}
                 </span>
                 <span className="text-xs">
-                  Images, video, audio, PDF, docs, spreadsheets, archives —
-                  anything
+                  {t("Images, video, audio, PDF, docs, spreadsheets, archives — anything")}
                 </span>
                 <input
                   ref={fileInputRef}
@@ -326,7 +326,7 @@ export function MediaSendDialog({
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Add a caption… (Enter to send)"
+              placeholder={t("Add a caption… (Enter to send)")}
               className="mt-4 max-h-24"
               disabled={sending}
             />
@@ -341,7 +341,7 @@ export function MediaSendDialog({
             disabled={sending}
             className="w-full sm:w-auto"
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             onClick={send}
@@ -349,7 +349,7 @@ export function MediaSendDialog({
             className="w-full sm:w-auto"
           >
             {sending ? <Loader2Icon className="animate-spin" /> : <SendIcon />}
-            {sending ? "Sending…" : `Send ${type ? typeLabel(type) : "file"}`}
+            {sending ? t("Sending…") : t(`Send {type}`, { type: type ? typeLabel(type, t) : t("file") })}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -357,11 +357,11 @@ export function MediaSendDialog({
   )
 }
 
-function typeLabel(type: AttachmentType): string {
-  if (type === "image") return "photo"
-  if (type === "video") return "video"
-  if (type === "audio") return "audio"
-  return "document"
+function typeLabel(type: AttachmentType, t: (key: string) => string): string {
+  if (type === "image") return t("photo")
+  if (type === "video") return t("video")
+  if (type === "audio") return t("audio")
+  return t("document")
 }
 
 function Preview({

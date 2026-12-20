@@ -36,6 +36,8 @@ import { createDealSchema  } from "@/lib/schemas"
 import type {DealInput} from "@/lib/schemas";
 import type { Stage } from "./pipeline-column"
 import type { Deal } from "./deal-card"
+import { useI18n } from "@/lib/i18n"
+import { pipelineStageLabel } from "@/lib/i18n/labels"
 
 export type { DealInput } from "@/lib/schemas"
 
@@ -54,6 +56,7 @@ export function CreateDealDialog({
   onUpdate?: (dealId: string, data: DealInput) => Promise<unknown>
   onCancelEdit?: () => void
 }) {
+  const { t } = useI18n()
   const editing = Boolean(deal)
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -148,16 +151,16 @@ export function CreateDealDialog({
       {!editing && (
         <SheetTrigger render={<Button />}>
           <PlusIcon />
-          New Lead
+          {t("New Lead")}
         </SheetTrigger>
       )}
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>{editing ? "Edit Lead" : "Create Lead"}</SheetTitle>
+          <SheetTitle>{editing ? t("Edit Lead") : t("Create Lead")}</SheetTitle>
           <SheetDescription>
             {editing
-              ? "Update this lead's details."
-              : "Add a new lead to your pipeline."}
+              ? t("Update this lead's details.")
+              : t("Add a new lead to your pipeline.")}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -167,11 +170,11 @@ export function CreateDealDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Lead opportunity</FormLabel>
+                  <FormLabel>{t("Lead opportunity")}</FormLabel>
                   <FormControl>
                     <Input
                       id="deal-title"
-                      placeholder="e.g. Website redesign"
+                      placeholder={t("e.g. Website redesign")}
                       {...field}
                     />
                   </FormControl>
@@ -184,9 +187,9 @@ export function CreateDealDialog({
               name="contactId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Lead contact</FormLabel>
+                  <FormLabel>{t("Lead contact")}</FormLabel>
                   <Input
-                    placeholder="Search by name or number"
+                    placeholder={t("Search by name or number")}
                     value={contactSearch}
                     onChange={(e) => setContactSearch(e.target.value)}
                   />
@@ -203,8 +206,8 @@ export function CreateDealDialog({
                           {(v) => {
                             if (!v)
                               return contacts.length
-                                ? "Select a contact"
-                                : "No contacts yet"
+                                ? t("Select a contact")
+                                : t("No contacts yet")
                             const c = contacts.find((contact) => contact.id === v)
                             return c ? (c.name ?? c.phoneNumber ?? c.jid) : ""
                           }}
@@ -228,15 +231,18 @@ export function CreateDealDialog({
               name="stageId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Stage</FormLabel>
+                  <FormLabel>{t("Stage")}</FormLabel>
                   <Select value={field.value} onValueChange={(v) => field.onChange(v ?? "")}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue>
                           {(v) =>
                             v
-                              ? (stages.find((s) => s.id === v)?.name ?? "")
-                              : "Select a stage"
+                              ? pipelineStageLabel(
+                                  stages.find((s) => s.id === v)?.name ?? "",
+                                  t
+                                )
+                              : t("Select a stage")
                           }
                         </SelectValue>
                       </SelectTrigger>
@@ -244,7 +250,7 @@ export function CreateDealDialog({
                     <SelectContent>
                       {stages.map((s) => (
                         <SelectItem key={s.id} value={s.id}>
-                          {s.name}
+                          {pipelineStageLabel(s.name, t)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -258,7 +264,7 @@ export function CreateDealDialog({
               name="value"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Value (optional)</FormLabel>
+                  <FormLabel>{t("Value (optional)")}</FormLabel>
                   <FormControl>
                     <Input
                       id="deal-value"
@@ -280,10 +286,10 @@ export function CreateDealDialog({
               >
                 {submitting && <Loader2Icon className="animate-spin" />}
                 {submitting
-                  ? "Saving..."
+                  ? t("Saving...")
                   : editing
-                    ? "Save changes"
-                    : "Create"}
+                    ? t("Save changes")
+                    : t("Create")}
               </Button>
             </SheetFooter>
           </form>

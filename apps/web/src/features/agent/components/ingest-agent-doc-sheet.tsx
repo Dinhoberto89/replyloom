@@ -12,6 +12,7 @@ import {
   SheetTrigger,
 } from "@workspace/ui/components/sheet"
 import { Loader2Icon, PlusIcon } from "lucide-react"
+import { useI18n } from "@/lib/i18n"
 
 const MAX_DOC_CHARS = 100_000
 
@@ -29,6 +30,7 @@ export function IngestAgentDocSheet({
   }) => void
   isPending: boolean
 }) {
+  const { t, locale } = useI18n()
   const [open, setOpen] = useState(false)
   const [source, setSource] = useState("")
   const [docId, setDocId] = useState("")
@@ -63,14 +65,13 @@ export function IngestAgentDocSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button />}>
         <PlusIcon />
-        Add document
+        {t("Add document")}
       </SheetTrigger>
       <SheetContent side="right" className="gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="px-6 pt-6">
-          <SheetTitle>Add to the knowledge base</SheetTitle>
+          <SheetTitle>{t("Add to the knowledge base")}</SheetTitle>
           <SheetDescription>
-            The agent only answers from this content — anything else gets
-            handed to a human.
+            {t("The agent only answers from this content — anything else gets handed to a human.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -80,10 +81,10 @@ export function IngestAgentDocSheet({
           className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-4"
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor="doc-source">Source name</Label>
+            <Label htmlFor="doc-source">{t("Source name")}</Label>
             <Input
               id="doc-source"
-              placeholder="e.g. shipping-policy"
+              placeholder={t("e.g. shipping-policy")}
               value={source}
               onChange={(e) => setSource(e.target.value)}
               autoFocus
@@ -92,25 +93,25 @@ export function IngestAgentDocSheet({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="doc-docid">Document ID (optional)</Label>
+            <Label htmlFor="doc-docid">{t("Document ID (optional)")}</Label>
             <Input
               id="doc-docid"
-              placeholder="Re-adding the same ID replaces it"
+              placeholder={t("Re-adding the same ID replaces it")}
               value={docId}
               onChange={(e) => setDocId(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Give the same ID to a newer version to swap it in place.
+              {t("Give the same ID to a newer version to swap it in place.")}
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="doc-text">Document content</Label>
+              <Label htmlFor="doc-text">{t("Document content")}</Label>
               <span className="text-xs text-muted-foreground tabular-nums">
-                {text.length.toLocaleString()}
+                {text.length.toLocaleString(locale)}
                 <span className="opacity-60">
-                  /{MAX_DOC_CHARS.toLocaleString()}
+                  /{MAX_DOC_CHARS.toLocaleString(locale)}
                 </span>
               </span>
             </div>
@@ -121,15 +122,14 @@ export function IngestAgentDocSheet({
                   ? "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20"
                   : ""
               }`}
-              placeholder="Paste the doc the agent should know — policies, FAQs, product specs…"
+              placeholder={t("Paste the doc the agent should know — policies, FAQs, product specs…")}
               value={text}
               onChange={(e) => setText(e.target.value)}
               required
             />
             {overLimit && (
               <p className="text-xs text-destructive">
-                That&rsquo;s over the {MAX_DOC_CHARS.toLocaleString()}
-                -character limit.
+                {t("That's over the {max}-character limit.", { max: MAX_DOC_CHARS.toLocaleString(locale) })}
               </p>
             )}
           </div>
@@ -147,7 +147,7 @@ export function IngestAgentDocSheet({
             ) : (
               <PlusIcon />
             )}
-            {isPending ? "Ingesting…" : "Add document"}
+            {isPending ? t("Ingesting…") : t("Add document")}
           </Button>
         </SheetFooter>
       </SheetContent>

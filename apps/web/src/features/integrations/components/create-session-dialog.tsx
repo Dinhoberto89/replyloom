@@ -23,6 +23,7 @@ import {
 import { PlusIcon } from "lucide-react"
 import { createSessionSchema  } from "@/lib/schemas"
 import type {CreateSessionInput} from "@/lib/schemas";
+import { useI18n } from "@/lib/i18n"
 
 export function CreateSessionDialog({
   onCreate,
@@ -33,6 +34,7 @@ export function CreateSessionDialog({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
+  const { t } = useI18n()
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
   const setOpen = controlledOnOpenChange ?? setInternalOpen
@@ -55,14 +57,13 @@ export function CreateSessionDialog({
     }}>
       <SheetTrigger render={<Button />}>
         <PlusIcon />
-        Add Number
+        {t("Add Number")}
       </SheetTrigger>
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>Connect a WhatsApp Number</SheetTitle>
+          <SheetTitle>{t("Connect a WhatsApp Number")}</SheetTitle>
           <SheetDescription>
-            Give it a name your team will recognize — you'll scan a QR code to
-            link it next.
+            {t("Give it a name your team will recognize — you'll scan a QR code to link it next.")}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -72,11 +73,11 @@ export function CreateSessionDialog({
               name="label"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{t("Name")}</FormLabel>
                   <FormControl>
                     <Input
                       id="session-label"
-                      placeholder="e.g. Sales Team, Support Line"
+                      placeholder={t("e.g. Sales Team, Support Line")}
                       autoFocus
                       {...field}
                     />
@@ -90,11 +91,11 @@ export function CreateSessionDialog({
               name="phoneNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone number (optional)</FormLabel>
+                  <FormLabel>{t("Phone number (optional)")}</FormLabel>
                   <FormControl>
                     <Input
                       id="session-phone"
-                      placeholder="e.g. +1 234 567 890"
+                      placeholder={t("e.g. +1 234 567 890")}
                       {...field}
                     />
                   </FormControl>
@@ -103,7 +104,7 @@ export function CreateSessionDialog({
               )}
             />
             <SheetFooter>
-              <Button type="submit">Continue</Button>
+              <Button type="submit">{t("Continue")}</Button>
             </SheetFooter>
           </form>
         </Form>

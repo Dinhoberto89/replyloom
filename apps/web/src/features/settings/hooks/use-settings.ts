@@ -21,6 +21,7 @@ import { createWebhookInput, createAutoReplyRuleInput, updateAutoReplyRuleInput 
 import { toEpochSeconds } from "@/lib/dates"
 import { auth } from "@/lib/auth-server"
 import { requireCurrentPermission, requirePermission } from "@/lib/auth"
+import { st } from "@/lib/i18n/server"
 
 function getDb() {
   return createDb(env.DB)
@@ -337,7 +338,7 @@ export const createWebhook = createServerFn({ method: "POST" })
         throw new UserFacingError(
           safe.retryable
             ? "Couldn't verify the webhook URL's DNS right now. Please try again."
-            : `Webhook URL rejected: ${safe.error}`
+            : st("Webhook URL rejected: {error}", { error: st(safe.error) })
         )
       }
       if (safe.url.protocol !== "https:") throw new UserFacingError("Webhook URLs must use https://")

@@ -16,6 +16,7 @@ import { auth } from "./auth-server"
 import { UserFacingError, toSafeError } from "./errors"
 import { memoPerRequest } from "./request-cache"
 import { getMembershipCached, getSessionCached } from "./session-cache"
+import { st } from "./i18n/server"
 
 // Every new user gets a personal workspace ("organization" in Better
 // Auth's own terms — see packages/db/src/schema/auth.ts) on first
@@ -40,7 +41,11 @@ async function ensureWorkspace(userId: string, userName: string) {
   // session cookie exists in this request) — see Better Auth's
   // organization plugin docs. The creator is made "owner" automatically.
   const org = await auth.api.createOrganization({
-    body: { name: `${userName}'s Workspace`, slug, userId },
+    body: {
+      name: st("{name}'s Workspace", { name: userName }),
+      slug,
+      userId,
+    },
   })
   // Better Auth's type says this always returns an organization, but the
   // actual implementation can resolve to a falsy value on failure.

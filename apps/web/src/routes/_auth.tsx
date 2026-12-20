@@ -1,5 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router"
 import { MessageCircleIcon, ZapIcon, UsersIcon } from "lucide-react"
+import { LocaleSwitcher } from "@/components/locale-switcher"
+import { useT } from "@/lib/i18n"
 
 export const Route = createFileRoute("/_auth")({
   component: AuthLayout,
@@ -13,8 +15,10 @@ export const Route = createFileRoute("/_auth")({
 // tokens) instead of hardcoded neutral-900/950s, so it follows the app's
 // theme (and any future light/dark tuning) automatically.
 function AuthLayout() {
+  const t = useT()
   return (
     <div className="relative flex min-h-dvh w-full bg-background">
+      <LocaleSwitcher className="absolute top-4 right-4 z-10 md:top-6 md:right-6" />
       <div className="flex w-full flex-col lg:w-1/2">
         <Link
           to="/login"
@@ -50,30 +54,31 @@ function AuthLayout() {
           />
           <div className="relative flex flex-col gap-6">
             <h2 className="text-3xl leading-tight font-semibold text-balance">
-              One inbox for every WhatsApp conversation your business has.
+              {t("One inbox for every WhatsApp conversation your business has.")}
             </h2>
             <p className="max-w-sm text-sm text-primary-foreground/80">
-              Multi-session messaging, contacts, pipeline and broadcasts —
-              unified, searchable and automated.
+              {t(
+                "Multi-session messaging, contacts, pipeline and broadcasts — unified, searchable and automated."
+              )}
             </p>
             <div className="flex flex-col gap-3 pt-2">
               <div className="flex items-center gap-3 text-sm text-primary-foreground/90">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
                   <MessageCircleIcon className="size-4" />
                 </span>
-                Unified inbox across every connected number
+                {t("Unified inbox across every connected number")}
               </div>
               <div className="flex items-center gap-3 text-sm text-primary-foreground/90">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
                   <UsersIcon className="size-4" />
                 </span>
-                Contacts, pipeline and lifecycle stages built in
+                {t("Contacts, pipeline and lifecycle stages built in")}
               </div>
               <div className="flex items-center gap-3 text-sm text-primary-foreground/90">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
                   <ZapIcon className="size-4" />
                 </span>
-                Auto-replies, broadcasts and webhooks on autopilot
+                {t("Auto-replies, broadcasts and webhooks on autopilot")}
               </div>
             </div>
           </div>

@@ -22,6 +22,24 @@ Shared team inbox · multiple numbers · contacts & deal pipeline · safe broadc
 > [!CAUTION]
 > **Unofficial. Use at your own risk.** Replyloom is **not affiliated with, endorsed by, or connected to WhatsApp or Meta**. It connects through [Baileys](https://github.com/WhiskeySockets/Baileys), an unofficial WhatsApp Web client, and does **not** use the official WhatsApp Business Platform. WhatsApp can restrict or ban any number that uses unofficial clients. **Do not use it to spam:** no unsolicited bulk messaging and no cold outreach to numbers that never opted in. Read [DISCLAIMER.md](./DISCLAIMER.md) before linking a number you care about.
 
+## Português do Brasil (pt-BR)
+
+Esta versão inclui tradução completa da interface para **português do Brasil**, com **pt-BR como idioma padrão** e opção de trocar para **inglês**:
+
+- Na tela de login/cadastro, use o seletor **Idioma / Language**.
+- Já autenticado, acesse **Conta → Preferências → Idioma da interface** (ou **Account → Preferences → Interface language**).
+
+A tradução cobre menus, formulários, validações, mensagens de erro, notificações (toasts), e-mails, `aria-labels` e placeholders. A preferência fica salva no navegador (`localStorage` + cookie `replyloom_locale`) e também é lida no servidor, então páginas renderizadas no servidor já saem no idioma escolhido.
+
+Como funciona por dentro:
+
+- `apps/web/src/lib/i18n/` — `LocaleProvider`, `useI18n`/`useT`, `translate` (interpolação `{nome}`) e `st` para funções de servidor.
+- `apps/web/src/lib/i18n/messages/` — dicionário pt-BR (a chave é o texto-fonte em inglês; `"en"` devolve a própria chave).
+- `packages/ui/src/lib/i18n.ts` — contexto de i18n usado pelos componentes compartilhados de UI.
+- Valores gravados no banco (papéis, estágios do pipeline, status) continuam em inglês; a exibição é traduzida por `labels.ts` / `t()`, então trocar o idioma não altera dados nem consultas.
+
+Para adicionar textos novos, use `t("English source text")` (cliente) ou `st("English source text")` (servidor) e registre a tradução em `apps/web/src/lib/i18n/messages/`.
+
 ## Screenshots
 
 <img src="docs/screenshots/inbox.png" alt="Replyloom shared WhatsApp team inbox with conversation list, open chat and contact panel" width="100%">

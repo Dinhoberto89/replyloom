@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { Loader2Icon } from "lucide-react"
+import { useT } from "@/lib/i18n"
 import {
   getWorkspaceBroadcastSettings,
   updateWorkspaceBroadcastSettings,
@@ -25,6 +26,7 @@ const SOURCING_MODES = [
 ] as const
 
 export function BroadcastSettingsPanel({ workspaceId }: { workspaceId: string }) {
+  const t = useT()
   const queryClient = useQueryClient()
   const { data: settings } = useQuery({
     queryKey: ["broadcast-settings", workspaceId],
@@ -47,25 +49,23 @@ export function BroadcastSettingsPanel({ workspaceId }: { workspaceId: string })
     mutationFn: updateWorkspaceBroadcastSettings,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["broadcast-settings", workspaceId] })
-      toast.success("Broadcast settings saved")
+      toast.success(t("Broadcast settings saved"))
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't save settings."),
+    onError: (err: any) => toast.error(t(err?.message ?? "Couldn't save settings.")),
   })
 
   return (
     <Panel className="flex w-full flex-col gap-4 p-4">
       <div>
-        <h3 className="font-medium">Anti-ban protection</h3>
+        <h3 className="font-medium">{t("Anti-ban protection")}</h3>
         <p className="text-xs text-muted-foreground">
-          These limits apply to every broadcast in this workspace. The
-          recipient ceiling can never be raised past this workspace&apos;s
-          hard maximum.
+          {t("These limits apply to every broadcast in this workspace. The recipient ceiling can never be raised past this workspace's hard maximum.")}
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium">Recipient ceiling per campaign</label>
+        <label className="text-sm font-medium">{t("Recipient ceiling per campaign")}</label>
         <Input
           type="number"
           min={1}
@@ -75,18 +75,18 @@ export function BroadcastSettingsPanel({ workspaceId }: { workspaceId: string })
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium">Per-contact cooldown</label>
+        <label className="text-sm font-medium">{t("Per-contact cooldown")}</label>
         <Select
           value={String(cooldownDays)}
           onValueChange={(v) => setCooldownDays((Number(v) || 7) as (typeof COOLDOWN_OPTIONS)[number])}
         >
           <SelectTrigger className="w-full">
-            <SelectValue>{() => `${cooldownDays} days`}</SelectValue>
+            <SelectValue>{() => t("{days} days", { days: cooldownDays })}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {COOLDOWN_OPTIONS.map((d) => (
               <SelectItem key={d} value={String(d)}>
-                {d} days
+                {t("{days} days", { days: d })}
               </SelectItem>
             ))}
           </SelectContent>
@@ -94,15 +94,20 @@ export function BroadcastSettingsPanel({ workspaceId }: { workspaceId: string })
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium">List sourcing</label>
+        <label className="text-sm font-medium">{t("List sourcing")}</label>
         <Select value={sourcingMode} onValueChange={(v) => setSourcingMode(v as typeof sourcingMode)}>
           <SelectTrigger className="w-full">
-            <SelectValue>{() => SOURCING_MODES.find((m) => m.value === sourcingMode)?.label}</SelectValue>
+            <SelectValue>
+              {() => {
+                const label = SOURCING_MODES.find((m) => m.value === sourcingMode)?.label
+                return label ? t(label) : undefined
+              }}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {SOURCING_MODES.map((m) => (
               <SelectItem key={m.value} value={m.value}>
-                {m.label}
+                {t(m.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -121,7 +126,7 @@ export function BroadcastSettingsPanel({ workspaceId }: { workspaceId: string })
         }
       >
         {mutation.isPending && <Loader2Icon className="animate-spin" />}
-        Save settings
+        {t("Save settings")}
       </Button>
     </Panel>
   )

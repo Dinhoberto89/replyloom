@@ -34,6 +34,7 @@ import { getSessions } from "@/features/integrations/hooks/use-sessions"
 import { searchContacts } from "@/features/contacts/hooks/use-contacts"
 import { serverSendMsg } from "@/lib/wa-server"
 import { normalizePhoneNumber } from "@workspace/db/phone"
+import { useI18n } from "@/lib/i18n"
 
 interface NewConversationSheetProps {
   workspaceId: string
@@ -70,6 +71,7 @@ export function NewConversationSheet({
   open,
   onOpenChange,
 }: NewConversationSheetProps) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState("")
   const [phoneInput, setPhoneInput] = useState("")
@@ -175,7 +177,7 @@ export function NewConversationSheet({
   const handlePhoneSubmit = useCallback(() => {
     if (!phoneInput.trim() || !phoneValidation || !phoneValidation.ok) return
     if (!selectedSession) {
-      toast.error("Please select a WhatsApp integration first.")
+      toast.error(t("Please select a WhatsApp integration first."))
       return
     }
 
@@ -208,15 +210,15 @@ export function NewConversationSheet({
       })
       toast.success(
         selectedContact.conversationId
-          ? "Message sent"
-          : "Message sent — conversation will appear shortly"
+          ? t("Message sent")
+          : t("Message sent — conversation will appear shortly")
       )
       queryClient.invalidateQueries({
         queryKey: ["conversations", workspaceId],
       })
       onOpenChange(false)
     } catch (err: any) {
-      toast.error(err?.message ?? "Failed to send message.")
+      toast.error(err?.message ?? t("Failed to send message."))
     } finally {
       setSending(false)
     }
@@ -242,10 +244,10 @@ export function NewConversationSheet({
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <MessageSquarePlusIcon className="size-4" />
-            New conversation
+            {t("New conversation")}
           </SheetTitle>
           <SheetDescription>
-            Search a contact or enter a phone number to start chatting.
+            {t("Search a contact or enter a phone number to start chatting.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -254,7 +256,7 @@ export function NewConversationSheet({
           {connectedSessions.length > 1 && (
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-muted-foreground">
-                Send from
+                {t("Send from")}
               </label>
               <Select value={selectedSession} onValueChange={(v) => setSelectedSession(v ?? "")}>
                 <SelectTrigger className="w-full">
@@ -262,8 +264,8 @@ export function NewConversationSheet({
                     {(v) =>
                       v
                         ? connectedSessions.find((s) => s.id === v)?.label ??
-                          "Select integration"
-                        : "Which number to send from?"
+                          t("Select integration")
+                        : t("Which number to send from?")
                     }
                   </SelectValue>
                 </SelectTrigger>
@@ -283,7 +285,7 @@ export function NewConversationSheet({
             <>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">
-                  Search contacts
+                  {t("Search contacts")}
                 </label>
                 <div className="relative">
                   <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -291,7 +293,7 @@ export function NewConversationSheet({
                     ref={searchInputRef}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by name or phone…"
+                    placeholder={t("Search by name or phone…")}
                     className="h-9 pl-8"
                   />
                 </div>
@@ -334,7 +336,7 @@ export function NewConversationSheet({
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-medium">
-                              {contact.name ?? "Unknown"}
+                              {contact.name ?? t("Unknown")}
                             </div>
                             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                               {contact.phoneNumber && (
@@ -342,7 +344,7 @@ export function NewConversationSheet({
                               )}
                               {contact.conversationId && (
                                 <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-                                  Existing chat
+                                  {t("Existing chat")}
                                 </span>
                               )}
                             </div>
@@ -352,8 +354,7 @@ export function NewConversationSheet({
                     </div>
                   ) : (
                     <p className="py-2 text-center text-xs text-muted-foreground">
-                      No contacts found. Try a different search or enter a phone
-                      number below.
+                      {t("No contacts found. Try a different search or enter a phone number below.")}
                     </p>
                   )}
                 </div>
@@ -366,7 +367,7 @@ export function NewConversationSheet({
                 </div>
                 <div className="relative flex justify-center text-xs">
                   <span className="bg-popover px-2 text-muted-foreground">
-                    or enter a new number
+                    {t("or enter a new number")}
                   </span>
                 </div>
               </div>
@@ -374,7 +375,7 @@ export function NewConversationSheet({
               {/* Phone number input */}
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">
-                  Phone number
+                  {t("Phone number")}
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
@@ -388,7 +389,7 @@ export function NewConversationSheet({
                           handlePhoneSubmit()
                         }
                       }}
-                      placeholder="+1 234 567 8901"
+                      placeholder={t("+1 234 567 8901")}
                       className={cn(
                         "h-9 pl-8",
                         phoneError && "border-destructive"
@@ -406,7 +407,7 @@ export function NewConversationSheet({
                       !selectedSession
                     }
                   >
-                    Next
+                    {t("Next")}
                   </Button>
                 </div>
                 {phoneError && (
@@ -435,7 +436,7 @@ export function NewConversationSheet({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium">
-                    {selectedContact.name ?? selectedContact.phoneNumber ?? "Unknown"}
+                    {selectedContact.name ?? selectedContact.phoneNumber ?? t("Unknown")}
                   </div>
                   <div className="truncate text-xs text-muted-foreground">
                     {selectedContact.phoneNumber ?? selectedContact.jid.split("@")[0]}
@@ -450,7 +451,7 @@ export function NewConversationSheet({
                     setTimeout(() => searchInputRef.current?.focus(), 100)
                   }}
                 >
-                  Change
+                  {t("Change")}
                 </Button>
               </div>
 
@@ -458,33 +459,32 @@ export function NewConversationSheet({
               {selectedContact.sessionLabel && !selectedContact.conversationId && (
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <UsersIcon className="size-3" />
-                  Sending via {selectedContact.sessionLabel}
+                  {t("Sending via {label}", { label: selectedContact.sessionLabel })}
                 </div>
               )}
 
               {/* Existing conversation link */}
               {selectedContact.conversationId && (
                 <p className="text-xs text-muted-foreground">
-                  This contact already has a conversation. Your message will be
-                  added to the existing thread.
+                  {t("This contact already has a conversation. Your message will be added to the existing thread.")}
                 </p>
               )}
 
               {/* Message textarea */}
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">
-                  Message
+                  {t("Message")}
                 </label>
                 <Textarea
                   ref={textareaRef}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Type your first message…"
+                  placeholder={t("Type your first message…")}
                   className="min-h-[100px] resize-none"
                 />
                 <p className="text-[10px] text-muted-foreground">
-                  Enter to send · Shift+Enter for a new line
+                  {t("Enter to send · Shift+Enter for a new line")}
                 </p>
               </div>
             </div>
@@ -504,7 +504,7 @@ export function NewConversationSheet({
               ) : (
                 <SendIcon />
               )}
-              {sending ? "Sending…" : "Send message"}
+              {sending ? t("Sending…") : t("Send message")}
             </Button>
           </div>
         )}

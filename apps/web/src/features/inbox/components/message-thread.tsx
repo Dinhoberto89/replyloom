@@ -26,6 +26,8 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { ChatThreadSkeleton } from "@/components/skeletons"
+import { useI18n } from "@/lib/i18n"
+import type { TranslateFn } from "@/lib/i18n"
 import { MessageMedia } from "./message-media"
 import { MessageRichContent } from "./message-rich-content"
 import { MessageActions } from "./message-actions"
@@ -50,23 +52,27 @@ interface ChatMessage {
   deleted?: boolean
 }
 
-function formatMessageTime(ts: number): string {
-  return new Date(ts * 1000).toLocaleTimeString([], {
+function formatMessageTime(ts: number, locale: string): string {
+  return new Date(ts * 1000).toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
   })
 }
 
-function formatDaySeparator(ts: number): string {
+function formatDaySeparator(
+  ts: number,
+  locale: string,
+  t: TranslateFn
+): string {
   const d = new Date(ts * 1000)
   const now = new Date()
   const startOfDay = (x: Date) =>
     new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
   const diffDays = Math.round((startOfDay(now) - startOfDay(d)) / 86_400_000)
-  if (diffDays === 0) return "Today"
-  if (diffDays === 1) return "Yesterday"
-  if (diffDays < 7) return d.toLocaleDateString([], { weekday: "long" })
-  return d.toLocaleDateString([], {
+  if (diffDays === 0) return t("Today")
+  if (diffDays === 1) return t("Yesterday")
+  if (diffDays < 7) return d.toLocaleDateString(locale, { weekday: "long" })
+  return d.toLocaleDateString(locale, {
     month: "long",
     day: "numeric",
     year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
@@ -155,6 +161,7 @@ export function MessageThread({
   toJid?: string | null
   conversationId?: string
 }) {
+  const { t, locale } = useI18n()
   const bottomRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const initialScrollDone = useRef(false)
@@ -244,13 +251,13 @@ export function MessageThread({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
         <TriangleAlertIcon className="size-8 text-destructive" />
-        <span>Couldn't load messages.</span>
+        <span>{t("Couldn't load messages.")}</span>
         <Button
           variant="outline"
           size="sm"
           onClick={() => window.location.reload()}
         >
-          Try again
+          {t("Try again")}
         </Button>
       </div>
     )
@@ -286,7 +293,7 @@ export function MessageThread({
       {groupMessages(messages).map((group) => {
         const first = group[0]
         const isOut = first.direction === "out"
-        const day = formatDaySeparator(first.createdAt)
+        const day = formatDaySeparator(first.createdAt, locale, t)
         const showSeparator = day !== lastDay
         lastDay = day
 
@@ -520,7 +527,7 @@ export function MessageThread({
                           // doesn't sit on top of the timestamp text.
                           msg.reactions && msg.reactions.length > 0 && "mt-3"
                         )}>
-                          {formatMessageTime(msg.createdAt)}
+                          {formatMessageTime(msg.createdAt, locale)}
                           {msg.editedAt && (
                             <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                               <PencilIcon className="size-2.5" />

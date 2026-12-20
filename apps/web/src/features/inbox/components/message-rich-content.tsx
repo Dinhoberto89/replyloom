@@ -1,4 +1,5 @@
 import { BarChart3Icon, MapPinIcon, UserRoundIcon } from "lucide-react"
+import { useI18n } from "@/lib/i18n"
 
 /**
  * Poll / location / contact-card messages don't carry a file (no
@@ -14,10 +15,11 @@ export function MessageRichContent({
   type: "poll" | "location" | "contact"
   body: string | null
 }) {
+  const { t } = useI18n()
   const meta = {
-    poll: { icon: BarChart3Icon, label: "Poll", fallback: "Poll" },
-    location: { icon: MapPinIcon, label: "Location", fallback: "Shared location" },
-    contact: { icon: UserRoundIcon, label: "Contact", fallback: "Shared contact" },
+    poll: { icon: BarChart3Icon, label: t("Poll"), fallback: t("Poll") },
+    location: { icon: MapPinIcon, label: t("Location"), fallback: t("Shared location") },
+    contact: { icon: UserRoundIcon, label: t("Contact"), fallback: t("Shared contact") },
   }[type]
   const Icon = meta.icon
 

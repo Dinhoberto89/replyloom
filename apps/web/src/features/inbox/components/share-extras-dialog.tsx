@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner"
 import { searchContacts } from "@/features/contacts/hooks/use-contacts"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useI18n } from "@/lib/i18n"
 
 function contactVCard(name: string, phoneNumber: string | null): string {
   const digits = (phoneNumber ?? "").replace(/[^\d+]/g, "")
@@ -64,6 +65,7 @@ export function ShareExtrasDialog({
     contacts: Array<{ displayName: string; vcard: string }>
   }) => Promise<unknown>
 }) {
+  const { t } = useI18n()
   const [tab, setTab] = useState<"poll" | "location" | "contact">(defaultTab)
 
   // ── Poll state ──
@@ -127,7 +129,7 @@ export function ShareExtrasDialog({
     const question = pollQuestion.trim()
     const values = pollOptions.map((o) => o.trim()).filter(Boolean)
     if (!question || values.length < 2) {
-      toast.error("A poll needs a question and at least 2 options.")
+      toast.error(t("A poll needs a question and at least 2 options."))
       return
     }
     setSendingPoll(true)
@@ -137,10 +139,10 @@ export function ShareExtrasDialog({
         values,
         selectableCount: pollMultiple ? values.length : 1,
       })
-      toast.success("Poll sent")
+      toast.success(t("Poll sent"))
       close()
     } catch (err: any) {
-      toast.error(err?.message ?? "Poll failed to send.")
+      toast.error(err?.message ?? t("Poll failed to send."))
     } finally {
       setSendingPoll(false)
     }
@@ -152,7 +154,7 @@ export function ShareExtrasDialog({
     // don't implement it -- real feature detection, not a type nicety.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (!navigator.geolocation) {
-      toast.error("Location isn't available in this browser.")
+      toast.error(t("Location isn't available in this browser."))
       return
     }
     setLocating(true)
@@ -163,7 +165,7 @@ export function ShareExtrasDialog({
         setLocating(false)
       },
       () => {
-        toast.error("Couldn't get your location.")
+        toast.error(t("Couldn't get your location."))
         setLocating(false)
       }
     )
@@ -173,7 +175,7 @@ export function ShareExtrasDialog({
     const latitude = parseFloat(lat)
     const longitude = parseFloat(lng)
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      toast.error("Enter a valid latitude and longitude.")
+      toast.error(t("Enter a valid latitude and longitude."))
       return
     }
     setSendingLocation(true)
@@ -184,10 +186,10 @@ export function ShareExtrasDialog({
         name: placeName.trim() || undefined,
         address: address.trim() || undefined,
       })
-      toast.success("Location sent")
+      toast.success(t("Location sent"))
       close()
     } catch (err: any) {
-      toast.error(err?.message ?? "Location failed to send.")
+      toast.error(err?.message ?? t("Location failed to send."))
     } finally {
       setSendingLocation(false)
     }
@@ -198,7 +200,7 @@ export function ShareExtrasDialog({
       .map((id) => knownContacts.get(id))
       .filter((c): c is PickerContact => !!c)
     if (chosen.length === 0) {
-      toast.error("Pick at least one contact to share.")
+      toast.error(t("Pick at least one contact to share."))
       return
     }
     setSendingContacts(true)
@@ -209,10 +211,10 @@ export function ShareExtrasDialog({
           vcard: contactVCard(c.name ?? c.phoneNumber ?? "Contact", c.phoneNumber),
         })),
       })
-      toast.success(chosen.length > 1 ? "Contacts sent" : "Contact sent")
+      toast.success(chosen.length > 1 ? t("Contacts sent") : t("Contact sent"))
       close()
     } catch (err: any) {
-      toast.error(err?.message ?? "Contact failed to send.")
+      toast.error(err?.message ?? t("Contact failed to send."))
     } finally {
       setSendingContacts(false)
     }
@@ -225,36 +227,36 @@ export function ShareExtrasDialog({
         className="mx-auto flex max-h-[88vh] flex-col gap-0 overflow-y-auto rounded-t-2xl sm:max-w-md"
       >
         <SheetHeader>
-          <SheetTitle>Share more</SheetTitle>
+          <SheetTitle>{t("Share more")}</SheetTitle>
           <SheetDescription>
-            Send a poll, a location, or a contact card.
+            {t("Send a poll, a location, or a contact card.")}
           </SheetDescription>
         </SheetHeader>
 
         <Tabs value={tab} onValueChange={(v) => v && setTab(v as typeof tab)}>
           <TabsList className="w-full">
             <TabsTrigger value="poll" className="flex-1 gap-1.5">
-              <BarChart3Icon className="size-3.5" /> Poll
+              <BarChart3Icon className="size-3.5" /> {t("Poll")}
             </TabsTrigger>
             <TabsTrigger value="location" className="flex-1 gap-1.5">
-              <MapPinIcon className="size-3.5" /> Location
+              <MapPinIcon className="size-3.5" /> {t("Location")}
             </TabsTrigger>
             <TabsTrigger value="contact" className="flex-1 gap-1.5">
-              <UserRoundIcon className="size-3.5" /> Contact
+              <UserRoundIcon className="size-3.5" /> {t("Contact")}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="poll" className="flex flex-col gap-3 pt-3">
             <div className="flex flex-col gap-1.5">
-              <Label>Question</Label>
+              <Label>{t("Question")}</Label>
               <Input
                 value={pollQuestion}
                 onChange={(e) => setPollQuestion(e.target.value)}
-                placeholder="What should we order?"
+                placeholder={t("What should we order?")}
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label>Options</Label>
+              <Label>{t("Options")}</Label>
               {pollOptions.map((opt, i) => (
                 <div key={i} className="flex items-center gap-1.5">
                   <Input
@@ -264,14 +266,14 @@ export function ShareExtrasDialog({
                         opts.map((o, oi) => (oi === i ? e.target.value : o))
                       )
                     }
-                    placeholder={`Option ${i + 1}`}
+                    placeholder={t("Option {n}", { n: i + 1 })}
                   />
                   {pollOptions.length > 2 && (
                     <Button
                       variant="ghost"
                       size="icon"
                       className="shrink-0"
-                      aria-label="Remove option"
+                      aria-label={t("Remove option")}
                       onClick={() =>
                         setPollOptions((opts) => opts.filter((_, oi) => oi !== i))
                       }
@@ -288,7 +290,7 @@ export function ShareExtrasDialog({
                   className="self-start gap-1.5"
                   onClick={() => setPollOptions((opts) => [...opts, ""])}
                 >
-                  <PlusIcon className="size-3.5" /> Add option
+                  <PlusIcon className="size-3.5" /> {t("Add option")}
                 </Button>
               )}
             </div>
@@ -297,7 +299,7 @@ export function ShareExtrasDialog({
                 checked={pollMultiple}
                 onCheckedChange={(v) => setPollMultiple(v === true)}
               />
-              Allow multiple answers
+              {t("Allow multiple answers")}
             </label>
             <Button
               className="gap-1.5 self-end"
@@ -309,7 +311,7 @@ export function ShareExtrasDialog({
               ) : (
                 <SendIcon className="size-4" />
               )}
-              Send poll
+              {t("Send poll")}
             </Button>
           </TabsContent>
 
@@ -326,25 +328,25 @@ export function ShareExtrasDialog({
               ) : (
                 <LocateFixedIcon className="size-3.5" />
               )}
-              Use my current location
+              {t("Use my current location")}
             </Button>
             <div className="grid grid-cols-2 gap-2">
               <div className="flex flex-col gap-1.5">
-                <Label>Latitude</Label>
-                <Input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="12.9716" />
+                <Label>{t("Latitude")}</Label>
+                <Input value={lat} onChange={(e) => setLat(e.target.value)} placeholder={t("12.9716")} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label>Longitude</Label>
-                <Input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="77.5946" />
+                <Label>{t("Longitude")}</Label>
+                <Input value={lng} onChange={(e) => setLng(e.target.value)} placeholder={t("77.5946")} />
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label>Place name (optional)</Label>
-              <Input value={placeName} onChange={(e) => setPlaceName(e.target.value)} placeholder="Our office" />
+              <Label>{t("Place name (optional)")}</Label>
+              <Input value={placeName} onChange={(e) => setPlaceName(e.target.value)} placeholder={t("Our office")} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label>Address (optional)</Label>
-              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="123 Main St" />
+              <Label>{t("Address (optional)")}</Label>
+              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("123 Main St")} />
             </div>
             <Button
               className="gap-1.5 self-end"
@@ -356,7 +358,7 @@ export function ShareExtrasDialog({
               ) : (
                 <SendIcon className="size-4" />
               )}
-              Send location
+              {t("Send location")}
             </Button>
           </TabsContent>
 
@@ -364,13 +366,13 @@ export function ShareExtrasDialog({
             <Input
               value={contactSearch}
               onChange={(e) => setContactSearch(e.target.value)}
-              placeholder="Search contacts…"
+              placeholder={t("Search contacts…")}
             />
             <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto rounded-md border border-border p-1">
               {contactsQuery.isLoading ? (
-                <p className="p-3 text-center text-xs text-muted-foreground">Loading…</p>
+                <p className="p-3 text-center text-xs text-muted-foreground">{t("Loading…")}</p>
               ) : filteredContacts.length === 0 ? (
-                <p className="p-3 text-center text-xs text-muted-foreground">No contacts found.</p>
+                <p className="p-3 text-center text-xs text-muted-foreground">{t("No contacts found.")}</p>
               ) : (
                 filteredContacts.map((c) => (
                   <label
@@ -388,7 +390,7 @@ export function ShareExtrasDialog({
                         })
                       }
                     />
-                    <span className="min-w-0 flex-1 truncate">{c.name ?? c.phoneNumber ?? "Unknown"}</span>
+                    <span className="min-w-0 flex-1 truncate">{c.name ?? c.phoneNumber ?? t("Unknown")}</span>
                     {c.phoneNumber && (
                       <span className="shrink-0 text-xs text-muted-foreground">{c.phoneNumber}</span>
                     )}
@@ -406,7 +408,7 @@ export function ShareExtrasDialog({
               ) : (
                 <SendIcon className="size-4" />
               )}
-              Send {selectedContactIds.size > 1 ? `${selectedContactIds.size} contacts` : "contact"}
+              {selectedContactIds.size > 1 ? t("{count} contacts", { count: selectedContactIds.size }) : t("Contact")}
             </Button>
           </TabsContent>
         </Tabs>

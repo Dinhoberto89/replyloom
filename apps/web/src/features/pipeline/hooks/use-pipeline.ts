@@ -15,18 +15,23 @@ import {
 import { withSafeErrors } from "@/lib/errors"
 import { cursorLimit, decodeCursor, toCursorPage } from "@/lib/cursor"
 import { COUNTER, countOf, readCounts } from "@/lib/counts"
+import { st } from "@/lib/i18n/server"
 
 function getDb() {
   return createDb(env.DB)
 }
 
-const DEFAULT_STAGES = [
-  { name: "New Lead", color: "#6366f1" },
-  { name: "Contacted", color: "#3b82f6" },
-  { name: "Qualified", color: "#8b5cf6" },
-  { name: "Won", color: "#22c55e" },
-  { name: "Lost", color: "#ef4444" },
-]
+function defaultStages() {
+  // Stored in canonical English; the UI translates the built-in names at
+  // display time so switching language relabels existing workspaces too.
+  return [
+    { name: "New Lead", color: "#6366f1" },
+    { name: "Contacted", color: "#3b82f6" },
+    { name: "Qualified", color: "#8b5cf6" },
+    { name: "Won", color: "#22c55e" },
+    { name: "Lost", color: "#ef4444" },
+  ]
+}
 
 async function ensureStages(workspaceId: string) {
   const db = getDb()
@@ -38,7 +43,7 @@ async function ensureStages(workspaceId: string) {
   if (existing.length > 0) return
 
   // One batch instead of one round trip per stage.
-  const statements = DEFAULT_STAGES.map((stage, i) =>
+  const statements = defaultStages().map((stage, i) =>
     db.insert(pipelineStages).values({ workspaceId, position: i, ...stage })
   )
   await db.batch(statements as [typeof statements[number], ...typeof statements[number][]])
@@ -132,26 +137,26 @@ export const getPipeline = createServerFn()
       // primary-key read per stage instead of aggregating every deal.
       const [perStage, counts] = await Promise.all([
         db.batch(
-          stages.map((st) => stageDealsQuery(db, data.workspaceId, st.id, null, DEALS_PER_COLUMN)) as [
+          stages.map((stage) => stageDealsQuery(db, data.workspaceId, stage.id, null, DEALS_PER_COLUMN)) as [
             ReturnType<typeof stageDealsQuery>,
             ...ReturnType<typeof stageDealsQuery>[],
           ]
         ),
         readCounts(
           db,
-          stages.map((st) => st.id),
+          stages.map((stage) => stage.id),
           [COUNTER.deals, COUNTER.dealsValue]
         ),
       ])
 
       const dealRows: (typeof perStage)[number] = []
-      const stagesOut = stages.map((st, i) => {
+      const stagesOut = stages.map((stage, i) => {
         const page = toCursorPage(perStage[i], DEALS_PER_COLUMN, (d) => [d.position, d.id])
         dealRows.push(...page.items)
         return {
-          ...st,
-          dealCount: countOf(counts, st.id, COUNTER.deals),
-          valueCents: countOf(counts, st.id, COUNTER.dealsValue),
+          ...stage,
+          dealCount: countOf(counts, stage.id, COUNTER.deals),
+          valueCents: countOf(counts, stage.id, COUNTER.dealsValue),
           nextCursor: page.nextCursor,
         }
       })
@@ -197,6 +202,7 @@ export const createDeal = createServerFn({ method: "POST" })
           contactId: data.contactId,
           title: data.title,
           valueCents: data.valueCents ?? 0,
+          currency: "BRL",
           position: Date.now(), // new cards land at the end; drag reorders explicitly
         })
         .returning()
@@ -334,8 +340,9 @@ export const createDealFromConversation = createServerFn({ method: "POST" })
           workspaceId: data.workspaceId,
           stageId: firstStage.id,
           contactId: conv.contactId,
-          title: conv.contactName ?? "New deal",
+          title: conv.contactName ?? st("New deal"),
           valueCents: 0,
+          currency: "BRL",
           position: Date.now(),
         })
         .returning()

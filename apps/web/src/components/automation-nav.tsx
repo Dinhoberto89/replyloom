@@ -9,6 +9,7 @@ import {
   UserRoundCheckIcon,
 } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
+import { useT } from "@/lib/i18n"
 
 export type AgentSubView = "setup" | "knowledge" | "tools" | "escalations"
 
@@ -67,6 +68,7 @@ export function AutomationNav({
   view: AutomationView
   onSelect: (view: AutomationView) => void
 }) {
+  const t = useT()
   const isAgent = view.kind === "agent"
   const agentTab = isAgent ? view.tab : "setup"
 
@@ -74,34 +76,34 @@ export function AutomationNav({
     <nav className="flex w-full shrink-0 flex-col gap-3 rounded-2xl border border-border bg-background p-2 lg:sticky lg:top-0 lg:w-52 lg:gap-5">
       <div className="flex flex-col gap-1">
         <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">
-          Library
+          {t("Library")}
         </p>
         <NavItem
           active={view.kind === "gallery"}
           icon={<ImagesIcon />}
           onClick={() => onSelect({ kind: "gallery" })}
         >
-          Gallery
+          {t("Gallery")}
         </NavItem>
         <NavItem
           active={view.kind === "templates"}
           icon={<FileTextIcon />}
           onClick={() => onSelect({ kind: "templates" })}
         >
-          Templates
+          {t("Templates")}
         </NavItem>
       </div>
 
       <div className="flex flex-col gap-1">
         <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">
-          Automation
+          {t("Automation")}
         </p>
         <NavItem
           active={view.kind === "auto-reply"}
           icon={<ReplyIcon />}
           onClick={() => onSelect({ kind: "auto-reply" })}
         >
-          Auto-Reply
+          {t("Auto-Reply")}
         </NavItem>
 
         <NavItem
@@ -109,7 +111,7 @@ export function AutomationNav({
           icon={<SparklesIcon />}
           onClick={() => onSelect({ kind: "agent", tab: agentTab })}
         >
-          AI Agent
+          {t("AI Agent")}
         </NavItem>
 
         <div className="ms-4 flex flex-col gap-0.5 border-s border-border ps-2 pb-1">
@@ -121,7 +123,7 @@ export function AutomationNav({
               className="py-1"
               onClick={() => onSelect({ kind: "agent", tab: item.tab })}
             >
-              {item.title}
+              {t(item.title)}
             </NavItem>
           ))}
         </div>

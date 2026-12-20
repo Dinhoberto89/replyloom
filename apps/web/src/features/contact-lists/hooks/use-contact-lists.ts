@@ -31,6 +31,7 @@ import {
 } from "@workspace/db"
 import type { ALLOWED_COOLDOWN_DAYS } from "@workspace/db"
 import { UserFacingError, withSafeErrors } from "@/lib/errors"
+import { st } from "@/lib/i18n/server"
 import { requireWorkspaceAccess, getCurrentUser, requirePermission } from "@/lib/auth"
 import { cursorLimit, decodeCursor, toCursorPage } from "@/lib/cursor"
 import { COUNTER, cappedCount, countOf, readCount, readCounts } from "@/lib/counts"
@@ -424,7 +425,9 @@ export const addContactsToList = createServerFn({ method: "POST" })
       await requirePermission(data.workspaceId, "manage_broadcasts")
       await requireWorkspaceAccess(data.workspaceId)
       if (data.contactIds.length > MAX_CONTACTS_PER_ADD) {
-        throw new UserFacingError(`You can add at most ${MAX_CONTACTS_PER_ADD} contacts at a time.`)
+        throw new UserFacingError(
+          st("You can add at most {max} contacts at a time.", { max: MAX_CONTACTS_PER_ADD })
+        )
       }
       const db = getDb()
       const list = await requireList(db, data.workspaceId, data.listId, { writable: true })

@@ -19,6 +19,7 @@ import { SearchResults } from "@/features/search/components/search-results"
 import { searchSchema  } from "@/lib/schemas"
 import type {SearchInput} from "@/lib/schemas";
 import { useState } from "react"
+import { useI18n } from "@/lib/i18n"
 
 export const Route = createFileRoute("/_app/search")({
   staticData: { title: "Search" },
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_app/search")({
 
 function SearchPage() {
   const { workspaceId } = useRouteContext({ from: "/_app" })
+  const { t } = useI18n()
   const [matches, setMatches] = useState<SearchMatch[]>([])
 
   const form = useForm<SearchInput>({
@@ -47,10 +49,9 @@ function SearchPage() {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold">Search</h2>
+        <h2 className="text-lg font-semibold">{t("Search")}</h2>
         <p className="text-sm text-muted-foreground">
-          Semantic search across your message history — find what was said, even
-          without the exact words.
+          {t("Semantic search across your message history — find what was said, even without the exact words.")}
         </p>
       </div>
       <Form {...form}>
@@ -64,7 +65,7 @@ function SearchPage() {
                 <FormControl>
                   <Input
                     className="pl-9"
-                    placeholder="e.g. customer asking about refund"
+                    placeholder={t("e.g. customer asking about refund")}
                     {...field}
                   />
                 </FormControl>

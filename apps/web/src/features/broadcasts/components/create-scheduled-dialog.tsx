@@ -35,6 +35,7 @@ import { searchContacts } from "@/features/contacts/hooks/use-contacts"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { createScheduledSchema  } from "@/lib/schemas"
 import type {CreateScheduledInput, ScheduledMessageInput } from "@/lib/schemas";
+import { useI18n } from "@/lib/i18n"
 
 export type { ScheduledMessageInput } from "@/lib/schemas"
 
@@ -50,6 +51,7 @@ export function CreateScheduledDialog({
   workspaceId: string
   onCreate: (data: ScheduledMessageInput) => Promise<unknown>
 }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
@@ -129,13 +131,13 @@ export function CreateScheduledDialog({
     }}>
       <SheetTrigger render={<Button variant="outline" />}>
         <ClockIcon />
-        Schedule Message
+        {t("Schedule Message")}
       </SheetTrigger>
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>Schedule a Message</SheetTitle>
+          <SheetTitle>{t("Schedule a Message")}</SheetTitle>
           <SheetDescription>
-            Send a single message to one contact at a future time.
+            {t("Send a single message to one contact at a future time.")}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -145,7 +147,7 @@ export function CreateScheduledDialog({
               name="waSessionId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>WhatsApp session</FormLabel>
+                  <FormLabel>{t("WhatsApp session")}</FormLabel>
                   <Select
                     value={field.value}
                     onValueChange={(value) => {
@@ -159,7 +161,7 @@ export function CreateScheduledDialog({
                           {(v) =>
                             v
                               ? (sessions.find((s) => s.id === v)?.label ?? "")
-                              : "Select a session"
+                              : t("Select a session")
                           }
                         </SelectValue>
                       </SelectTrigger>
@@ -182,9 +184,9 @@ export function CreateScheduledDialog({
               name="contactId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Contact</FormLabel>
+                  <FormLabel>{t("Contact")}</FormLabel>
                   <Input
-                    placeholder="Search by name or number"
+                    placeholder={t("Search by name or number")}
                     value={contactSearch}
                     onChange={(e) => setContactSearch(e.target.value)}
                     disabled={!watchSessionId}
@@ -202,8 +204,8 @@ export function CreateScheduledDialog({
                           {(v) => {
                             if (!v)
                               return watchSessionId
-                                ? "Select a contact"
-                                : "Pick a session first"
+                                ? t("Select a contact")
+                                : t("Pick a session first")
                             const c = sessionContacts.find(
                               (contact) => contact.id === v
                             )
@@ -230,7 +232,7 @@ export function CreateScheduledDialog({
               name="body"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Message</FormLabel>
+                  <FormLabel>{t("Message")}</FormLabel>
                   <FormControl>
                     <textarea
                       id="scheduled-body"
@@ -248,7 +250,7 @@ export function CreateScheduledDialog({
               name="sendAt"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Send at</FormLabel>
+                  <FormLabel>{t("Send at")}</FormLabel>
                   <FormControl>
                     <Input
                       id="scheduled-send-at"
@@ -262,7 +264,7 @@ export function CreateScheduledDialog({
                       role="alert"
                       className="text-xs font-medium text-destructive"
                     >
-                      Pick a time in the future.
+                      {t("Pick a time in the future.")}
                     </p>
                   )}
                   <FormMessage />
@@ -276,7 +278,7 @@ export function CreateScheduledDialog({
                 disabled={submitting || !validTime}
               >
                 {submitting && <Loader2Icon className="animate-spin" />}
-                {submitting ? "Scheduling..." : "Schedule"}
+                {submitting ? t("Scheduling...") : t("Schedule")}
               </Button>
             </SheetFooter>
           </form>

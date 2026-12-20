@@ -12,6 +12,7 @@ import { Panel } from "@workspace/ui/components/panel"
 import { AvatarListSkeleton } from "@/components/skeletons"
 import { SearchIcon, TriangleAlertIcon } from "lucide-react"
 import type { SearchMatch } from "../hooks/use-search"
+import { useI18n } from "@/lib/i18n"
 
 export function SearchResults({
   matches,
@@ -26,6 +27,7 @@ export function SearchResults({
   error?: unknown
   onRetry?: () => void
 }) {
+  const { t } = useI18n()
   if (isLoading) {
     return (
       <Panel>
@@ -42,16 +44,16 @@ export function SearchResults({
             <EmptyMedia variant="icon">
               <TriangleAlertIcon />
             </EmptyMedia>
-            <EmptyTitle>Search failed</EmptyTitle>
+            <EmptyTitle>{t("Search failed")}</EmptyTitle>
             <EmptyDescription>
               {error instanceof Error
                 ? error.message
-                : "Something went wrong while searching."}
+                : t("Something went wrong while searching.")}
             </EmptyDescription>
           </EmptyHeader>
           {onRetry && (
             <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>
-              Try again
+              {t("Try again")}
             </Button>
           )}
         </Empty>
@@ -67,10 +69,9 @@ export function SearchResults({
             <EmptyMedia variant="icon">
               <SearchIcon />
             </EmptyMedia>
-            <EmptyTitle>Search your message history</EmptyTitle>
+            <EmptyTitle>{t("Search your message history")}</EmptyTitle>
             <EmptyDescription>
-              Search by meaning, not just exact words — try "customer asking
-              about a refund".
+              {t("Search by meaning, not just exact words — try \"customer asking about a refund\".")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -88,7 +89,7 @@ export function SearchResults({
           className="flex flex-col gap-1.5 rounded-xl border border-transparent p-3 transition-colors hover:border-border hover:bg-muted/50"
         >
           <div className="flex items-center justify-between">
-            <Badge variant="outline">{Math.round(m.score * 100)}% match</Badge>
+            <Badge variant="outline">{t("{score}% match", { score: Math.round(m.score * 100) })}</Badge>
           </div>
           <p className="text-sm">{m.text}</p>
         </Link>

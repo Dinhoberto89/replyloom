@@ -4,6 +4,7 @@ import { UploadIcon } from "lucide-react"
 import { toast } from "sonner"
 import { fileToBase64 } from "@/lib/file-utils"
 import { serverUploadMedia } from "@/lib/wa-server"
+import { useI18n } from "@/lib/i18n"
 
 export function UploadAssetButton({
   onUploaded,
@@ -16,6 +17,7 @@ export function UploadAssetButton({
     fileSizeBytes: number
   }) => void
 }) {
+  const { t } = useI18n()
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -39,9 +41,9 @@ export function UploadAssetButton({
         fileName: file.name,
         fileSizeBytes: file.size,
       })
-      toast.success("Uploaded")
+      toast.success(t("Uploaded"))
     } catch (err: any) {
-      toast.error(err?.message ?? "Upload failed.")
+      toast.error(err?.message ?? t("Upload failed."))
     } finally {
       setUploading(false)
     }
@@ -60,7 +62,7 @@ export function UploadAssetButton({
         disabled={uploading}
       >
         <UploadIcon />
-        {uploading ? "Uploading…" : "Upload"}
+        {uploading ? t("Uploading…") : t("Upload")}
       </Button>
     </>
   )

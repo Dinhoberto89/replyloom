@@ -4,6 +4,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { getNotificationPreferences } from "@/features/settings/hooks/use-settings"
 import { useRealtimeEvent } from "@/features/realtime/hooks/use-realtime-event"
 import { findCachedConversation } from "@/features/inbox/lib/conversation-cache"
+import { useT } from "@/lib/i18n"
 
 function playChime() {
   try {
@@ -38,6 +39,19 @@ const MAX_AGE_MS = 60_000
 /** Collapse a burst of messages into one chime. */
 const CHIME_COOLDOWN_MS = 1500
 
+/** Notification body key for a non-text message, by WhatsApp message type. */
+const MEDIA_BODY_KEYS: Record<string, string> = {
+  image: "Sent an image",
+  video: "Sent a video",
+  ptv: "Sent a video",
+  audio: "Sent an audio",
+  document: "Sent a document",
+  sticker: "Sent a sticker",
+  location: "Sent a location",
+  contact: "Sent a contact",
+  poll: "Sent a poll",
+}
+
 /** Looks the conversation up in whichever conversation list is cached. */
 function findConversation(
   queryClient: QueryClient,
@@ -61,6 +75,7 @@ function findConversation(
  */
 export function useDesktopNotifications(workspaceId: string) {
   const queryClient = useQueryClient()
+  const t = useT()
   const lastChimeRef = useRef(0)
 
   const { data: prefs } = useQuery({
@@ -102,10 +117,12 @@ export function useDesktopNotifications(workspaceId: string) {
         (conv?.kind === "group" ? conv.groupName : conv?.contactName) ??
         message.pushName ??
         message.remoteJid.split("@")[0] ??
-        "New message"
+        t("New message")
       const body =
         message.body ??
-        (message.type !== "text" ? `Sent a ${message.type}` : "New message")
+        (message.type !== "text"
+          ? t(MEDIA_BODY_KEYS[message.type] ?? "Sent a file")
+          : t("New message"))
       const n = new Notification(title, { body, tag: conversationId })
       n.onclick = () => {
         window.focus()

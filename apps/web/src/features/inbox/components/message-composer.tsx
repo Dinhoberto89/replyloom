@@ -27,6 +27,7 @@ import type { AttachmentType } from "./media-send-dialog"
 import { ShareExtrasDialog } from "./share-extras-dialog"
 import { getTemplates } from "@/features/templates/hooks/use-templates"
 import { resolveTemplate, contactTemplateVariables } from "@workspace/db"
+import { useI18n } from "@/lib/i18n"
 
 // /shortcut in the composer — the token has to start a word (start of
 // input or right after whitespace) so URLs and stray slashes don't open it.
@@ -93,6 +94,7 @@ export function MessageComposer({
    * into WhatsApp "composing"/"paused" presence updates. */
   onTyping?: () => void
 }) {
+  const { t } = useI18n()
   const [text, setText] = useState("")
   const [sending, setSending] = useState(false)
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false)
@@ -153,10 +155,10 @@ export function MessageComposer({
     const q = slashMatch.q.toLowerCase()
     return slashTemplates
       .filter(
-        (t) =>
+        (template) =>
           !q ||
-          t.name.toLowerCase().includes(q) ||
-          t.shortcut?.toLowerCase().includes(q)
+          template.name.toLowerCase().includes(q) ||
+          template.shortcut?.toLowerCase().includes(q)
       )
       .sort(
         (a, b) =>
@@ -176,9 +178,9 @@ export function MessageComposer({
   )
 
   const placeholder = useMemo(() => {
-    if (!contact?.name) return "Type a message…"
+    if (!contact?.name) return t("Type a message…")
     const first = contact.name.split(/\s+/)[0]
-    return `Message ${first}…`
+    return t("Message {first}…", { first })
   }, [contact?.name])
 
   async function submit() {
@@ -190,7 +192,7 @@ export function MessageComposer({
       await onSend(trimmed)
       if (draftKey) draftStore.current.delete(draftKey)
     } catch (err: any) {
-      toast.error(err?.message ?? "Message failed to send.")
+      toast.error(err?.message ?? t("Message failed to send."))
       setText(trimmed) // give it back so nothing's lost
     } finally {
       setSending(false)
@@ -252,7 +254,7 @@ export function MessageComposer({
   function insertEmoji(emoji: string) {
     const el = textareaRef.current
     if (!el) {
-      setText((t) => t + emoji)
+      setText((prev) => prev + emoji)
       return
     }
     const start = el.selectionStart
@@ -271,8 +273,10 @@ export function MessageComposer({
   // sent right away, same as picking a file.
   function insertTemplateText(resolved: string) {
     const el = textareaRef.current
-    setText((t) =>
-      t.trim() ? `${t}${t.endsWith("\n") ? "" : "\n"}${resolved}` : resolved
+    setText((prev) =>
+      prev.trim()
+        ? `${prev}${prev.endsWith("\n") ? "" : "\n"}${resolved}`
+        : resolved
     )
     requestAnimationFrame(() => el?.focus())
   }
@@ -287,7 +291,7 @@ export function MessageComposer({
     try {
       await onSendTemplate(opts)
     } catch (err: any) {
-      toast.error(err?.message ?? "Template failed to send.")
+      toast.error(err?.message ?? t("Template failed to send."))
     } finally {
       setSendingTemplate(false)
     }
@@ -302,7 +306,7 @@ export function MessageComposer({
     try {
       await onSendMedia(file, type, caption)
     } catch (err: any) {
-      toast.error(err?.message ?? "Attachment failed to send.")
+      toast.error(err?.message ?? t("Attachment failed to send."))
       throw err
     }
   }
@@ -312,7 +316,7 @@ export function MessageComposer({
     try {
       await onSendMediaKey(opts)
     } catch (err: any) {
-      toast.error(err?.message ?? "Media failed to send.")
+      toast.error(err?.message ?? t("Media failed to send."))
       throw err
     }
   }
@@ -322,7 +326,7 @@ export function MessageComposer({
       {disabled ? (
         <div className="rounded-xl bg-muted/50 px-3 py-2.5 text-center text-xs text-muted-foreground">
           {disabledReason ??
-            "This session isn't connected — reconnect it from Sessions to reply."}
+            t("This session isn't connected — reconnect it from Sessions to reply.")}
         </div>
       ) : (
         <div className="relative">
@@ -342,8 +346,8 @@ export function MessageComposer({
               size="icon"
               className="mb-0.5 shrink-0 text-muted-foreground"
               disabled={!onSendMedia && !onSendMediaKey}
-              aria-label="Attach a file"
-              title="Attach a file"
+              aria-label={t("Attach a file")}
+              title={t("Attach a file")}
               onClick={() => setMediaDialogOpen(true)}
             >
               <PaperclipIcon />
@@ -356,8 +360,8 @@ export function MessageComposer({
                       variant="ghost"
                       size="icon"
                       className="mb-0.5 shrink-0 text-muted-foreground"
-                      aria-label="Share more"
-                      title="Share more"
+                      aria-label={t("Share more")}
+                      title={t("Share more")}
                     />
                   }
                 >
@@ -371,7 +375,7 @@ export function MessageComposer({
                         setShareDialogOpen(true)
                       }}
                     >
-                      <BarChart3Icon /> Poll
+                      <BarChart3Icon /> {t("Poll")}
                     </DropdownMenuItem>
                   )}
                   {onSendLocation && (
@@ -381,7 +385,7 @@ export function MessageComposer({
                         setShareDialogOpen(true)
                       }}
                     >
-                      <MapPinIcon /> Location
+                      <MapPinIcon /> {t("Location")}
                     </DropdownMenuItem>
                   )}
                   {onSendContactCard && (
@@ -391,7 +395,7 @@ export function MessageComposer({
                         setShareDialogOpen(true)
                       }}
                     >
-                      <UserRoundIcon /> Contact
+                      <UserRoundIcon /> {t("Contact")}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
@@ -424,8 +428,8 @@ export function MessageComposer({
                 className="mr-0.5 mb-0.5 shrink-0"
                 onClick={submit}
                 disabled={!text.trim() || sending}
-                aria-label="Send message"
-                title="Send (Enter)"
+                aria-label={t("Send message")}
+                title={t("Send (Enter)" )}
               >
                 {sending ? (
                   <LoaderCircleIcon className="animate-spin" />
@@ -437,10 +441,10 @@ export function MessageComposer({
           </div>
 
           <div className="mt-1 flex items-center justify-between px-2 text-[10px] text-muted-foreground">
-            <span>Enter to send · Shift+Enter for a new line</span>
+            <span>{t("Enter to send · Shift+Enter for a new line")}</span>
             {slashOpen && slashResults.length > 0 && (
               <span className="font-medium text-primary">
-                Select with ↑↓ and Enter
+                {t("Select with ↑↓ and Enter")}
               </span>
             )}
           </div>

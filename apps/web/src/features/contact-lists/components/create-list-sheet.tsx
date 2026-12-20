@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { PlusIcon, Loader2Icon } from "lucide-react"
+import { useT } from "@/lib/i18n"
 import { createContactList, getWorkspaceGroups } from "../hooks/use-contact-lists"
 import { shownOf, totalOf } from "@/lib/format-count"
 
@@ -45,6 +46,7 @@ export function CreateListSheet({
   workspaceId: string
   onCreated?: (listId: string) => void
 }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState("")
   const [kind, setKind] = useState<"static" | "smart">("static")
@@ -57,7 +59,7 @@ export function CreateListSheet({
     mutationFn: createContactList,
     onSuccess: (list) => {
       queryClient.invalidateQueries({ queryKey: ["contact-lists", workspaceId] })
-      toast.success("List created")
+      toast.success(t("List created"))
       onCreated?.(list.id)
       setOpen(false)
       setName("")
@@ -65,7 +67,7 @@ export function CreateListSheet({
       setCustomKey("")
       setKind("static")
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't create the list."),
+    onError: (err: any) => toast.error(t(err?.message ?? "Couldn't create the list.")),
   })
 
   const ruleDef = RULE_FIELDS.find((f) => f.value === field)!
@@ -93,15 +95,15 @@ export function CreateListSheet({
 
   function submit() {
     if (!name.trim()) {
-      toast.error("Give this list a name.")
+      toast.error(t("Give this list a name."))
       return
     }
     if (kind === "smart" && !value.trim()) {
-      toast.error(isGroupRule ? "Pick a WhatsApp group." : "Enter a value for the rule.")
+      toast.error(isGroupRule ? t("Pick a WhatsApp group.") : t("Enter a value for the rule."))
       return
     }
     if (kind === "smart" && ruleDef.field === "customField" && !/^[A-Za-z0-9_]{1,40}$/.test(customKey.trim())) {
-      toast.error("Custom field key can only use letters, numbers and underscores.")
+      toast.error(t("Custom field key can only use letters, numbers and underscores."))
       return
     }
     mutation.mutate({
@@ -126,14 +128,13 @@ export function CreateListSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button size="sm" />}>
         <PlusIcon />
-        New list
+        {t("New list")}
       </SheetTrigger>
       <SheetContent side="right" className="sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Create contact list</SheetTitle>
+          <SheetTitle>{t("Create contact list")}</SheetTitle>
           <SheetDescription>
-            Broadcasts can only target a list -- static lists are built by hand,
-            smart lists snapshot everyone matching a rule right now.
+            {t("Broadcasts can only target a list -- static lists are built by hand, smart lists snapshot everyone matching a rule right now.")}
           </SheetDescription>
         </SheetHeader>
         <form
@@ -145,24 +146,24 @@ export function CreateListSheet({
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium">Name</label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Active customers — Sept" />
+            <label className="text-sm font-medium">{t("Name")}</label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g. Active customers — Sept")} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium">Type</label>
+            <label className="text-sm font-medium">{t("Type")}</label>
             <Select value={kind} onValueChange={(v) => setKind(v as "static" | "smart")}>
               <SelectTrigger>
-                <SelectValue>{(v) => (v === "smart" ? "Smart (rule-based)" : "Static (manual)")}</SelectValue>
+                <SelectValue>{(v) => (v === "smart" ? t("Smart (rule-based)") : t("Static (manual)"))}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="static">Static (manual)</SelectItem>
-                <SelectItem value="smart">Smart (rule-based)</SelectItem>
+                <SelectItem value="static">{t("Static (manual)")}</SelectItem>
+                <SelectItem value="smart">{t("Smart (rule-based)")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {kind === "smart" && (
             <div className="flex flex-col gap-2 rounded-md border p-3">
-              <label className="text-sm font-medium">Rule</label>
+              <label className="text-sm font-medium">{t("Rule")}</label>
                 <Select
                   value={field}
                   onValueChange={(v) => {
@@ -171,12 +172,17 @@ export function CreateListSheet({
                   }}
                 >
                 <SelectTrigger className="w-full">
-                  <SelectValue>{() => RULE_FIELDS.find((f) => f.value === field)?.label}</SelectValue>
+                  <SelectValue>
+                    {() => {
+                      const match = RULE_FIELDS.find((option) => option.value === field)
+                      return match ? t(match.label) : undefined
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {RULE_FIELDS.map((f) => (
                     <SelectItem key={f.value} value={f.value}>
-                      {f.label}
+                      {t(f.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -185,7 +191,7 @@ export function CreateListSheet({
                 <Input
                   value={customKey}
                   onChange={(e) => setCustomKey(e.target.value)}
-                  placeholder="Field key, e.g. city"
+                  placeholder={t("Field key, e.g. city")}
                 />
               )}
               {isGroupRule ? (
@@ -193,7 +199,7 @@ export function CreateListSheet({
                   <Input
                     value={groupSearch}
                     onChange={(e) => setGroupSearch(e.target.value)}
-                    placeholder="Search groups"
+                    placeholder={t("Search groups")}
                   />
                   <Select
                     value={value}
@@ -208,10 +214,10 @@ export function CreateListSheet({
                           const g = waGroups.find((x) => x.id === value)
                           if (g) return g.name ?? g.jid.split("@")[0]
                           return groupsLoading
-                            ? "Loading groups..."
+                            ? t("Loading groups...")
                             : waGroups.length === 0
-                              ? "No groups synced yet"
-                              : "Choose a group"
+                              ? t("No groups synced yet")
+                              : t("Choose a group")
                         }}
                       </SelectValue>
                     </SelectTrigger>
@@ -232,12 +238,10 @@ export function CreateListSheet({
                     total={totalOf(groupsQuery.data)}
                     loading={groupsQuery.isFetchingNextPage}
                     onLoadMore={() => groupsQuery.fetchNextPage()}
-                    label="Load more groups"
+                    label={t("Load more groups")}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Group members are often people you&apos;ve never chatted with 1:1. The
-                    workspace&apos;s list-sourcing setting still applies, and everyone still goes
-                    through opt-out, cooldown and ownership checks before a broadcast.
+                    {t("Group members are often people you've never chatted with 1:1. The workspace's list-sourcing setting still applies, and everyone still goes through opt-out, cooldown and ownership checks before a broadcast.")}
                   </p>
                 </>
               ) : (
@@ -245,12 +249,11 @@ export function CreateListSheet({
                   type={ruleDef.field === "lastContactedAt" ? "date" : "text"}
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="value"
+                  placeholder={t("value")}
                 />
               )}
               <p className="text-xs text-muted-foreground">
-                Membership is snapshotted once, on demand ("Refresh") -- not
-                re-evaluated live every time the list is viewed.
+                {t('Membership is snapshotted once, on demand ("Refresh") -- not re-evaluated live every time the list is viewed.')}
               </p>
             </div>
           )}
@@ -258,7 +261,7 @@ export function CreateListSheet({
         <SheetFooter>
           <Button type="submit" form="create-list-form" disabled={mutation.isPending}>
             {mutation.isPending && <Loader2Icon className="animate-spin" />}
-            Create list
+            {t("Create list")}
           </Button>
         </SheetFooter>
       </SheetContent>

@@ -14,8 +14,10 @@ import {
   getAgentConfig,
   updateAgentConfig,
 } from "@/features/agent/hooks/use-agent"
+import { useI18n } from "@/lib/i18n"
 
 export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
 
   const configQuery = useQuery({
@@ -44,7 +46,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
     }) => updateAgentConfig({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["agent-config", workspaceId] })
-      toast.success("Agent settings saved")
+      toast.success(t("Agent settings saved"))
     },
   })
 
@@ -98,93 +100,89 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
           <div className="flex flex-col gap-1 pr-2">
             <div className="flex items-center gap-2">
               <SparklesIcon className="size-4 text-primary" />
-              <h2 className="text-lg font-semibold">AI Agent</h2>
+              <h2 className="text-lg font-semibold">{t("AI Agent")}</h2>
               <Badge variant={enabled ? "default" : "outline"}>
-                {enabled ? "On" : "Off"}
+                {t(enabled ? "On" : "Off")}
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              Answers messages the keyword rules don&rsquo;t catch — grounded
-              in your knowledge base and handed to a human when it&rsquo;s out
-              of scope.
+              {t("Answers messages the keyword rules don't catch — grounded in your knowledge base and handed to a human when it's out of scope.")}
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
             <Switch
               checked={enabled}
               onCheckedChange={setEnabled}
-              aria-label="Enable AI agent"
+              aria-label={t("Enable AI agent")}
             />
             <span className="text-xs text-muted-foreground">
-              {enabled ? "Active" : "Standing by"}
+              {t(enabled ? "Active" : "Standing by")}
             </span>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="agent-business-name">Business name</Label>
+            <Label htmlFor="agent-business-name">{t("Business name")}</Label>
             <Input
               id="agent-business-name"
-              placeholder="e.g. Acme Coffee Roasters"
+              placeholder={t("e.g. Acme Coffee Roasters")}
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              How the agent introduces itself.
+              {t("How the agent introduces itself.")}
             </p>
           </div>
 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3">
             <div className="flex flex-col gap-0.5">
-              <Label className="text-sm">Reply in groups</Label>
+              <Label className="text-sm">{t("Reply in groups")}</Label>
               <p className="text-xs text-muted-foreground">
-                Off by default — it only answers private chats.
+                {t("Off by default — it only answers private chats.")}
               </p>
             </div>
             <Switch
               checked={replyInGroups}
               onCheckedChange={setReplyInGroups}
-              aria-label="Reply in groups"
+              aria-label={t("Reply in groups")}
             />
           </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="agent-scope">What you support</Label>
+          <Label htmlFor="agent-scope">{t("What you support")}</Label>
           <Textarea
             id="agent-scope"
             className="min-h-24"
-            placeholder="e.g. Coffee subscriptions, order questions, machine advice. We don't do custom roasting requests."
+            placeholder={t("e.g. Coffee subscriptions, order questions, machine advice. We don't do custom roasting requests.")}
             value={scopeDescription}
             onChange={(e) => setScopeDescription(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Anything outside this is politely refused and handed to a human.
+            {t("Anything outside this is politely refused and handed to a human.")}
           </p>
         </div>
 
         <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-4">
           <div className="flex flex-col gap-1">
             <Label htmlFor="agent-system-prompt" className="text-sm font-semibold">
-              Custom system prompt
+              {t("Custom system prompt")}
             </Label>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Add business-specific instructions for how the AI should respond.
-              These are added to the support agent&rsquo;s base rules and knowledge
-              grounding.
+              {t("Add business-specific instructions for how the AI should respond. These are added to the support agent's base rules and knowledge grounding.")}
             </p>
           </div>
           <Textarea
             id="agent-system-prompt"
             className="min-h-36 resize-y bg-background"
-            placeholder={`Example:\n- Be warm and concise.\n- Always mention our 30-day return policy for refund questions.\n- Ask for the order number before checking an order.`}
+            placeholder={t("Example:\n- Be warm and concise.\n- Always mention our 30-day return policy for refund questions.\n- Ask for the order number before checking an order.")}
             value={systemPrompt}
             maxLength={4000}
             onChange={(e) => setSystemPrompt(e.target.value)}
           />
           <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span>Do not include API keys, passwords, or other secrets.</span>
+            <span>{t("Do not include API keys, passwords, or other secrets.")}</span>
             <span>{systemPrompt.length}/4000</span>
           </div>
         </div>
@@ -208,7 +206,7 @@ export function AgentConfigPanel({ workspaceId }: { workspaceId: string }) {
                 <Loader2Icon className="animate-spin" />
               )}
               <SaveIcon />
-              {saveMutation.isPending ? "Saving…" : "Save changes"}
+              {saveMutation.isPending ? t("Saving…") : t("Save changes")}
             </Button>
           </div>
         )}

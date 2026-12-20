@@ -31,6 +31,7 @@ import type { ScheduledMessageInput } from "@/features/broadcasts/components/cre
 import { Panel } from "@workspace/ui/components/panel"
 import { TableSkeleton } from "@/components/skeletons"
 import { shownOf, totalOf } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
 
 export const Route = createFileRoute("/_app/broadcasts")({
   staticData: { title: "Broadcasts" },
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/_app/broadcasts")({
 
 function BroadcastsPage() {
   const { workspaceId } = useRouteContext({ from: "/_app" })
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [tab, setTab] = useState("campaigns")
 
@@ -72,10 +74,10 @@ function BroadcastsPage() {
       queryClient.invalidateQueries({
         queryKey: ["broadcast-campaigns", workspaceId],
       })
-      toast.success("Broadcast created")
+      toast.success(t("Broadcast created"))
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't create the broadcast."),
+      toast.error(t(err?.message ?? "Couldn't create the broadcast.")),
   })
 
   const deleteCampaignMutation = useMutation({
@@ -86,13 +88,13 @@ function BroadcastsPage() {
         queryKey: ["broadcast-campaigns", workspaceId],
       })
       if (res.reason === "running") {
-        toast.error("You can't delete a broadcast while it's sending.")
+        toast.error(t("You can't delete a broadcast while it's sending."))
         return
       }
-      toast.success("Broadcast deleted")
+      toast.success(t("Broadcast deleted"))
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't delete the broadcast."),
+      toast.error(t(err?.message ?? "Couldn't delete the broadcast.")),
   })
 
   const createScheduledMutation = useMutation({
@@ -102,10 +104,10 @@ function BroadcastsPage() {
       queryClient.invalidateQueries({
         queryKey: ["scheduled-messages", workspaceId],
       })
-      toast.success("Message scheduled")
+      toast.success(t("Message scheduled"))
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't schedule the message."),
+      toast.error(t(err?.message ?? "Couldn't schedule the message.")),
   })
 
   const cancelScheduledMutation = useMutation({
@@ -114,10 +116,10 @@ function BroadcastsPage() {
       queryClient.invalidateQueries({
         queryKey: ["scheduled-messages", workspaceId],
       })
-      toast.success("Scheduled message cancelled")
+      toast.success(t("Scheduled message cancelled"))
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't cancel the message."),
+      toast.error(t(err?.message ?? "Couldn't cancel the message.")),
   })
 
   return (
@@ -125,8 +127,8 @@ function BroadcastsPage() {
       <Tabs value={tab} onValueChange={(value) => setTab(value ?? "campaigns")}>
         <div className="flex items-center justify-between">
           <TabsList>
-            <TabsTrigger value="campaigns">Broadcasts</TabsTrigger>
-            <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
+            <TabsTrigger value="campaigns">{t("Broadcasts")}</TabsTrigger>
+            <TabsTrigger value="scheduled">{t("Scheduled")}</TabsTrigger>
           </TabsList>
           {tab === "campaigns" ? (
             <CreateCampaignDialog

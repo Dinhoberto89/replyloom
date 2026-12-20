@@ -25,14 +25,16 @@ import {
 } from "@/features/settings/components/notification-settings"
 import type {NotificationPrefs} from "@/features/settings/components/notification-settings";
 import { WorkspacesPanel } from "@/features/workspaces/components/workspaces-panel"
+import { LanguageSettings } from "@/features/settings/components/language-settings"
 import { AvatarListSkeleton } from "@/components/skeletons"
 import { waApi } from "@/lib/wa-api"
+import { useI18n } from "@/lib/i18n"
 
 // Personal settings for the signed-in user -- deliberately its own route,
 // separate from /settings (workspace/team/webhooks, which is about the
 // *workspace*, not any one person). Reached from the user menu in the
 // sidebar footer, never from the main nav.
-const TABS = ["profile", "notifications", "workspaces"] as const
+const TABS = ["profile", "notifications", "preferences", "workspaces"] as const
 
 export const Route = createFileRoute("/_app/account")({
   staticData: { title: "Account" },
@@ -52,6 +54,7 @@ function AccountPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const activeTab = tab ?? "profile"
   const queryClient = useQueryClient()
+  const { t } = useI18n()
 
   const notificationPrefsQuery = useQuery({
     queryKey: ["notification-preferences"],
@@ -66,13 +69,13 @@ function AccountPage() {
       // The signed-in user's name/avatar are baked into the router's
       // beforeLoad context (see routes/_app.tsx), so a full reload is the
       // simplest way to make the sidebar/header pick up the change.
-      toast.success("Profile updated", {
-        description: "Refreshing to show your changes…",
+      toast.success(t("Profile updated"), {
+        description: t("Refreshing to show your changes…"),
       })
       setTimeout(() => window.location.reload(), 600)
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't update your profile."),
+      toast.error(t(err?.message ?? "Couldn't update your profile.")),
   })
 
   // Reads the picked image to base64, stores it in R2 via the server, and
@@ -119,7 +122,7 @@ function AccountPage() {
       if (context?.previous)
         queryClient.setQueryData(["notification-preferences"], context.previous)
       toast.error(
-        err?.message ?? "Couldn't save your notification preferences."
+        t(err?.message ?? "Couldn't save your notification preferences.")
       )
     },
     onSettled: () =>
@@ -140,16 +143,17 @@ function AccountPage() {
         }
       >
         <TabsList>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="notifications">Notifications</TabsTrigger>
-          <TabsTrigger value="workspaces">Workspaces</TabsTrigger>
+          <TabsTrigger value="profile">{t("Profile")}</TabsTrigger>
+          <TabsTrigger value="notifications">{t("Notifications")}</TabsTrigger>
+          <TabsTrigger value="preferences">{t("Preferences")}</TabsTrigger>
+          <TabsTrigger value="workspaces">{t("Workspaces")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="flex flex-col gap-4">
           <div>
-            <h2 className="text-lg font-semibold">Profile</h2>
+            <h2 className="text-lg font-semibold">{t("Profile")}</h2>
             <p className="text-sm text-muted-foreground">
-              Your name and photo, as teammates see them.
+              {t("Your name and photo, as teammates see them.")}
             </p>
           </div>
           <AccountForm
@@ -162,9 +166,9 @@ function AccountPage() {
 
         <TabsContent value="notifications" className="flex flex-col gap-4">
           <div>
-            <h2 className="text-lg font-semibold">Notifications</h2>
+            <h2 className="text-lg font-semibold">{t("Notifications")}</h2>
             <p className="text-sm text-muted-foreground">
-              Choose how you're alerted about new messages.
+              {t("Choose how you're alerted about new messages.")}
             </p>
           </div>
           {notificationPrefsQuery.isLoading ? (
@@ -183,6 +187,16 @@ function AccountPage() {
               onChange={(patch) => notificationPrefsMutation.mutate(patch)}
             />
           )}
+        </TabsContent>
+
+        <TabsContent value="preferences" className="flex flex-col gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">{t("Preferences")}</h2>
+            <p className="text-sm text-muted-foreground">
+              {t("Choose how the app looks and behaves for you.")}
+            </p>
+          </div>
+          <LanguageSettings />
         </TabsContent>
 
         <TabsContent value="workspaces">

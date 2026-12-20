@@ -53,6 +53,7 @@ import {
   AvatarListSkeleton,
   CardGridSkeleton,
 } from "@/components/skeletons"
+import { useI18n } from "@/lib/i18n"
 
 // Workspace-level settings only (name, team, webhooks). Personal settings
 // -- profile, notifications -- live at /account instead, reached from the
@@ -72,6 +73,7 @@ function SettingsPage() {
     from: "/_app",
   })
   const queryClient = useQueryClient()
+  const { t } = useI18n()
   const { tab: requestedTab } = Route.useSearch()
   const [tab, setTab] = useState<"workspace" | "team" | "webhooks">(requestedTab ?? "workspace")
   useEffect(() => {
@@ -120,10 +122,10 @@ function SettingsPage() {
     }) => createRole({ data: { workspaceId, ...data } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] })
-      toast.success("Role created")
+      toast.success(t("Role created"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't create the role."),
+      toast.error(t(err?.message ?? "Couldn't create the role.")),
   })
 
   const updateRoleMutation = useMutation({
@@ -135,10 +137,10 @@ function SettingsPage() {
     }) => updateRole({ data: { workspaceId, ...vars } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] })
-      toast.success("Role updated")
+      toast.success(t("Role updated"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't update the role."),
+      toast.error(t(err?.message ?? "Couldn't update the role.")),
   })
 
   const deleteRoleMutation = useMutation({
@@ -146,10 +148,10 @@ function SettingsPage() {
       deleteRole({ data: { roleId, workspaceId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] })
-      toast.success("Role deleted")
+      toast.success(t("Role deleted"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't delete the role."),
+      toast.error(t(err?.message ?? "Couldn't delete the role.")),
   })
 
   const updateMemberRoleMutation = useMutation({
@@ -157,24 +159,24 @@ function SettingsPage() {
       updateMemberRole({ data: { workspaceId, ...vars } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] })
-      toast.success("Role updated")
+      toast.success(t("Role updated"))
     },
   })
 
   const createTeamMutation = useMutation({
     mutationFn: (name: string) => createTeam({ data: { workspaceId, name } }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success("Team created") },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success(t("Team created")) },
   })
   const saveTeamMembersMutation = useMutation({
     mutationFn: (vars: { teamId: string; userIds: string[] }) => setTeamMembers({ data: { workspaceId, ...vars } }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success("Team members updated") },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["teams", workspaceId] }); toast.success(t("Team members updated")) },
   })
 
   const removeMemberMutation = useMutation({
     mutationFn: (memberId: string) => removeMember({ data: { workspaceId, memberId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] })
-      toast.success("Member removed")
+      toast.success(t("Member removed"))
     },
   })
 
@@ -183,10 +185,10 @@ function SettingsPage() {
       inviteMember({ data: { workspaceId, inviterId: user.id, ...vars } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invitations", workspaceId] })
-      toast.success("Invitation sent")
+      toast.success(t("Invitation sent"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't send the invitation."),
+      toast.error(t(err?.message ?? "Couldn't send the invitation.")),
   })
 
   const cancelInvitationMutation = useMutation({
@@ -194,10 +196,10 @@ function SettingsPage() {
       cancelInvitation({ data: { workspaceId, invitationId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invitations", workspaceId] })
-      toast.success("Invitation canceled")
+      toast.success(t("Invitation canceled"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't cancel the invitation."),
+      toast.error(t(err?.message ?? "Couldn't cancel the invitation.")),
   })
 
   const createWebhookMutation = useMutation({
@@ -205,20 +207,22 @@ function SettingsPage() {
       createWebhook({ data: { workspaceId, ...data } }),
     onSuccess: (webhook) => {
       queryClient.invalidateQueries({ queryKey: ["webhooks", workspaceId] })
-      toast.success("Webhook created", {
-        description: `Signing secret (shown once): ${webhook.secret}`,
+      toast.success(t("Webhook created"), {
+        description: t("Signing secret (shown once): {secret}", {
+          secret: webhook.secret,
+        }),
         duration: 15000,
         action: {
-          label: "Copy",
+          label: t("Copy"),
           onClick: () => {
             navigator.clipboard.writeText(webhook.secret)
-            toast.success("Signing secret copied")
+            toast.success(t("Signing secret copied"))
           },
         },
       })
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't create the webhook."),
+      toast.error(t(err?.message ?? "Couldn't create the webhook.")),
   })
 
   const toggleWebhookMutation = useMutation({
@@ -227,47 +231,52 @@ function SettingsPage() {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["webhooks", workspaceId] }),
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't update the webhook."),
+      toast.error(t(err?.message ?? "Couldn't update the webhook.")),
   })
 
   const deleteWebhookMutation = useMutation({
     mutationFn: (id: string) => deleteWebhook({ data: { id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks", workspaceId] })
-      toast.success("Webhook deleted")
+      toast.success(t("Webhook deleted"))
     },
     onError: (err: Error) =>
-      toast.error(err?.message ?? "Couldn't delete the webhook."),
+      toast.error(t(err?.message ?? "Couldn't delete the webhook.")),
   })
 
   return (
     <div className="flex flex-1 flex-col gap-4">
       <Tabs value={tab} onValueChange={(value) => setTab(value ?? "workspace")}>
         <TabsList className="max-w-full overflow-x-auto">
-          <TabsTrigger value="workspace">Workspace</TabsTrigger>
-          <TabsTrigger value="team">Team</TabsTrigger>
-          <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
+          <TabsTrigger value="workspace">{t("Workspace")}</TabsTrigger>
+          <TabsTrigger value="team">{t("Team")}</TabsTrigger>
+          <TabsTrigger value="webhooks">{t("Webhooks")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="workspace" className="flex flex-col gap-4">
           <div>
             <h2 className="text-lg font-semibold">
-              {workspaceQuery.data?.workspace?.name ?? "Workspace"}
+              {workspaceQuery.data?.workspace?.name ?? t("Workspace")}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Basic details for this workspace. Manage who has access and what
-              they can do from the Team tab.
+              {t(
+                "Basic details for this workspace. Manage who has access and what they can do from the Team tab."
+              )}
             </p>
           </div>
           <Panel className="divide-y divide-border">
             <div className="flex items-center justify-between gap-3 p-5">
-              <span className="text-sm text-muted-foreground">Name</span>
+              <span className="text-sm text-muted-foreground">
+                {t("Name")}
+              </span>
               <span className="text-sm font-medium">
                 {workspaceQuery.data?.workspace?.name ?? "—"}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 p-5">
-              <span className="text-sm text-muted-foreground">Members</span>
+              <span className="text-sm text-muted-foreground">
+                {t("Members")}
+              </span>
               <span className="text-sm font-medium">
                 {membersQuery.data?.length ?? 0}
               </span>
@@ -278,9 +287,9 @@ function SettingsPage() {
         <TabsContent value="team" className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Team</h2>
+              <h2 className="text-lg font-semibold">{t("Team")}</h2>
               <p className="text-sm text-muted-foreground">
-                Invite teammates and control what each role can do.
+                {t("Invite teammates and control what each role can do.")}
               </p>
             </div>
             <InviteMemberDialog
@@ -304,7 +313,7 @@ function SettingsPage() {
 
           <div className="flex flex-col gap-2">
             <p className="px-1 text-xs font-medium text-muted-foreground">
-              Members
+              {t("Members")}
             </p>
             <Panel>
               {membersQuery.isLoading ? (
@@ -325,7 +334,7 @@ function SettingsPage() {
 
           <div className="flex flex-col gap-2">
             <p className="px-1 text-xs font-medium text-muted-foreground">
-              Roles
+              {t("Roles")}
             </p>
             {rolesQuery.isLoading ? (
               <CardGridSkeleton count={4} columns="sm:grid-cols-2" />
@@ -344,7 +353,7 @@ function SettingsPage() {
 
           <div className="flex flex-col gap-2">
             <p className="px-1 text-xs font-medium text-muted-foreground">
-              Assignment teams
+              {t("Assignment teams")}
             </p>
             <TeamsList
               teams={teamsQuery.data ?? []}
@@ -358,9 +367,9 @@ function SettingsPage() {
         <TabsContent value="webhooks" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Webhooks</h2>
+              <h2 className="text-lg font-semibold">{t("Webhooks")}</h2>
               <p className="text-sm text-muted-foreground">
-                Get signed HTTP callbacks for message events.
+                {t("Get signed HTTP callbacks for message events.")}
               </p>
             </div>
             <CreateWebhookDialog

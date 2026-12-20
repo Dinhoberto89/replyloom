@@ -28,6 +28,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@workspace/ui/components/alert-dialog"
+import { useT } from "@/lib/i18n"
 
 export interface Webhook {
   id: string
@@ -46,6 +47,8 @@ export function WebhookList({
   onToggle: (id: string, enabled: boolean) => void
   onDelete: (id: string) => void
 }) {
+  const t = useT()
+
   if (webhooks.length === 0) {
     return (
       <Empty className="py-10">
@@ -53,9 +56,9 @@ export function WebhookList({
           <EmptyMedia variant="icon">
             <WebhookIcon />
           </EmptyMedia>
-          <EmptyTitle>No webhooks yet</EmptyTitle>
+          <EmptyTitle>{t("No webhooks yet")}</EmptyTitle>
           <EmptyDescription>
-            Add one to receive message events on your own server.
+            {t("Add one to receive message events on your own server.")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -67,7 +70,7 @@ export function WebhookList({
       <TableHeader>
         <TableRow>
           <TableHead>URL</TableHead>
-          <TableHead>Events</TableHead>
+          <TableHead>{t("Events")}</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">{""}</TableHead>
         </TableRow>
@@ -92,10 +95,14 @@ export function WebhookList({
                 <Switch
                   checked={w.enabled}
                   onCheckedChange={(next) => onToggle(w.id, next)}
-                  aria-label={`${w.enabled ? "Disable" : "Enable"} webhook for ${w.url}`}
+                  aria-label={
+                    w.enabled
+                      ? t("Disable webhook for {url}", { url: w.url })
+                      : t("Enable webhook for {url}", { url: w.url })
+                  }
                 />
                 <span className="text-xs text-muted-foreground">
-                  {w.enabled ? "On" : "Off"}
+                  {w.enabled ? t("On") : t("Off")}
                 </span>
               </div>
             </TableCell>
@@ -108,17 +115,19 @@ export function WebhookList({
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Delete webhook?</AlertDialogTitle>
+                    <AlertDialogTitle>
+                      {t("Delete webhook?")}
+                    </AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will stop sending events to{" "}
-                      <span className="font-mono">{w.url}</span>. This
-                      can&rsquo;t be undone.
+                      {t("This will stop sending events to")}{" "}
+                      <span className="font-mono">{w.url}</span>.{" "}
+                      {t("This can’t be undone.")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                     <AlertDialogAction onClick={() => onDelete(w.id)}>
-                      Delete
+                      {t("Delete")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>

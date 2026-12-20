@@ -29,6 +29,7 @@ import { usePresence } from "../hooks/use-presence"
 import { useConversationActions } from "../hooks/use-conversation-actions"
 import { useChatModify } from "../hooks/use-chat-modify"
 import { createDealFromConversation } from "@/features/pipeline/hooks/use-pipeline"
+import { useT } from "@/lib/i18n"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import {
@@ -158,6 +159,7 @@ export function InboxLayout({
   const [showDetails, setShowDetails] = useState(true)
   const [newConversationOpen, setNewConversationOpen] = useState(false)
   const [newGroupOpen, setNewGroupOpen] = useState(false)
+  const t = useT()
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1280px)")
     const apply = () => setShowDetails(mq.matches)
@@ -242,13 +244,13 @@ export function InboxLayout({
     onSuccess: (res) => {
       if (res.ok) {
         queryClient.invalidateQueries({ queryKey: ["pipeline", workspaceId] })
-        toast.success("Deal created — added to the first pipeline stage")
+        toast.success(t("Deal created — added to the first pipeline stage"))
       } else if (res.reason === "already_deal") {
-        toast.info("This contact already has a deal in the pipeline")
+        toast.info(t("This contact already has a deal in the pipeline"))
       } else if (res.reason === "group") {
-        toast.error("Only direct conversations can be converted to a deal")
+        toast.error(t("Only direct conversations can be converted to a deal"))
       } else {
-        toast.error("Couldn't create the deal. Please try again.")
+        toast.error(t("Couldn't create the deal. Please try again."))
       }
     },
   })
@@ -345,7 +347,7 @@ export function InboxLayout({
                 variant="ghost"
                 size="icon"
                 className="lg:hidden"
-                aria-label="Back to conversations"
+                aria-label={t("Back to conversations")}
                 onClick={() => onSelectConversation("")}
               >
                 <PanelRightIcon className="rotate-180" />
@@ -366,11 +368,11 @@ export function InboxLayout({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="truncate text-sm font-semibold">
-                    {conversationName ?? "Unknown"}
+                    {conversationName ?? t("Unknown")}
                   </span>
                   {isResolved && (
                     <Badge variant="outline" className="gap-1 text-[10px]">
-                      <CheckCircle2Icon className="size-3" /> Resolved
+                      <CheckCircle2Icon className="size-3" /> {t("Resolved")}
                     </Badge>
                   )}
                 </div>
@@ -384,7 +386,7 @@ export function InboxLayout({
                 variant="ghost"
                 size="icon"
                 aria-label={
-                  isPinned ? "Unpin conversation" : "Pin conversation"
+                  isPinned ? t("Unpin conversation") : t("Pin conversation")
                 }
                 onClick={() => handleTogglePin(selected.id, !isPinned)}
               >
@@ -393,8 +395,8 @@ export function InboxLayout({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={selected.muted ? "Unmute conversation" : "Mute conversation"}
-                title={selected.muted ? "Unmute conversation" : "Mute conversation"}
+                aria-label={selected.muted ? t("Unmute conversation") : t("Mute conversation")}
+                title={selected.muted ? t("Unmute conversation") : t("Mute conversation")}
                 onClick={() => handleToggleMute(selected.id, !selected.muted)}
                 className={selected.muted ? "text-foreground" : undefined}
               >
@@ -403,8 +405,8 @@ export function InboxLayout({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={selected.archived ? "Unarchive conversation" : "Archive conversation"}
-                title={selected.archived ? "Unarchive conversation" : "Archive conversation"}
+                aria-label={selected.archived ? t("Unarchive conversation") : t("Archive conversation")}
+                title={selected.archived ? t("Unarchive conversation") : t("Archive conversation")}
                 onClick={() => handleToggleArchive(selected.id, !selected.archived)}
               >
                 {selected.archived ? <ArchiveRestoreIcon /> : <ArchiveIcon />}
@@ -417,13 +419,13 @@ export function InboxLayout({
                   handleSetStatus(selected.id, isResolved ? "open" : "resolved")
                 }
               >
-                {isResolved ? "Reopen" : "Mark resolved"}
+                {isResolved ? t("Reopen") : t("Mark resolved")}
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label={
-                  showDetails ? "Hide contact details" : "Show contact details"
+                  showDetails ? t("Hide contact details") : t("Show contact details")
                 }
                 onClick={() => setShowDetails((v) => !v)}
                 className={
@@ -480,9 +482,9 @@ export function InboxLayout({
               <EmptyMedia variant="icon">
                 <MessageSquareIcon />
               </EmptyMedia>
-              <EmptyTitle>Select a conversation</EmptyTitle>
+              <EmptyTitle>{t("Select a conversation")}</EmptyTitle>
               <EmptyDescription>
-                Pick a conversation from the list to view messages and reply.
+                {t("Pick a conversation from the list to view messages and reply.")}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

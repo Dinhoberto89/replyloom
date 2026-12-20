@@ -28,6 +28,7 @@ import {
   AlertDialogAction,
 } from "@workspace/ui/components/alert-dialog"
 import { cn } from "@workspace/ui/lib/utils"
+import { useI18n } from "@/lib/i18n"
 
 export interface Campaign {
   id: string
@@ -51,8 +52,8 @@ const STATUS_VARIANT: Record<
   failed: "destructive",
 }
 
-function formatDate(epochSeconds: number) {
-  return new Date(epochSeconds * 1000).toLocaleString(undefined, {
+function formatDate(epochSeconds: number, locale: string) {
+  return new Date(epochSeconds * 1000).toLocaleString(locale, {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -61,6 +62,7 @@ function formatDate(epochSeconds: number) {
 }
 
 function CampaignProgress({ c }: { c: Campaign }) {
+  const { t } = useI18n()
   const { total, sent, failed } = c.stats
   const done = sent + failed
   const pct = total === 0 ? 0 : Math.round((done / total) * 100)
@@ -84,8 +86,9 @@ function CampaignProgress({ c }: { c: Campaign }) {
           failed > 0 && "text-destructive"
         )}
       >
-        {sent} sent · {failed} failed
-        {c.stats.pending > 0 && ` · ${c.stats.pending} pending`}
+        {t("{sent} sent · {failed} failed", { sent, failed })}
+        {c.stats.pending > 0 &&
+          ` · ${t("{count} pending", { count: c.stats.pending })}`}
       </span>
     </div>
   )
@@ -98,6 +101,7 @@ export function CampaignList({
   campaigns: Campaign[]
   onDelete: (id: string) => void
 }) {
+  const { t, locale } = useI18n()
   if (campaigns.length === 0) {
     return (
       <Empty className="py-10">
@@ -105,9 +109,9 @@ export function CampaignList({
           <EmptyMedia variant="icon">
             <MegaphoneIcon />
           </EmptyMedia>
-          <EmptyTitle>No broadcasts yet</EmptyTitle>
+          <EmptyTitle>{t("No broadcasts yet")}</EmptyTitle>
           <EmptyDescription>
-            Create one to message a group of contacts safely.
+            {t("Create one to message a group of contacts safely.")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -120,10 +124,12 @@ export function CampaignList({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Campaign</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Progress</TableHead>
-          <TableHead className="text-right">{"Scheduled / Created"}</TableHead>
+          <TableHead>{t("Campaign")}</TableHead>
+          <TableHead>{t("Status")}</TableHead>
+          <TableHead>{t("Progress")}</TableHead>
+          <TableHead className="text-right">
+            {t("Scheduled / Created")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -134,13 +140,15 @@ export function CampaignList({
               {c.pausedForFailureRate ? (
                 <Badge
                   variant="destructive"
-                  title="Stopped automatically: too many sends to this list failed. That usually means stale numbers or the message is being blocked -- clean the list before trying again."
+                  title={t(
+                    "Stopped automatically: too many sends to this list failed. That usually means stale numbers or the message is being blocked -- clean the list before trying again."
+                  )}
                 >
-                  Auto-stopped · high failures
+                  {t("Auto-stopped · high failures")}
                 </Badge>
               ) : (
                 <Badge variant={STATUS_VARIANT[c.status]} className="capitalize">
-                  {c.status}
+                  {t(`campaign.status.${c.status}`)}
                 </Badge>
               )}
             </TableCell>
@@ -150,7 +158,7 @@ export function CampaignList({
             <TableCell className="text-right">
               <div className="flex items-center justify-end gap-2">
                 <span className="text-sm text-muted-foreground">
-                  {formatDate(c.scheduledAt ?? c.createdAt)}
+                  {formatDate(c.scheduledAt ?? c.createdAt, locale)}
                 </span>
                 {canDelete(c) && (
                   <AlertDialog>
@@ -159,7 +167,9 @@ export function CampaignList({
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Delete broadcast "${c.name}"`}
+                          aria-label={t('Delete broadcast "{name}"', {
+                            name: c.name,
+                          })}
                         />
                       }
                     >
@@ -167,16 +177,18 @@ export function CampaignList({
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete broadcast?</AlertDialogTitle>
+                        <AlertDialogTitle>{t("Delete broadcast?")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                          &ldquo;{c.name}&rdquo; and its recipient list will be
-                          permanently removed. This can&rsquo;t be undone.
+                          &ldquo;{c.name}&rdquo;{" "}
+                          {t(
+                            "and its recipient list will be permanently removed. This can't be undone."
+                          )}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                         <AlertDialogAction onClick={() => onDelete(c.id)}>
-                          Delete
+                          {t("Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>

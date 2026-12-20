@@ -28,6 +28,8 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@workspace/ui/components/alert-dialog"
+import { useT } from "@/lib/i18n"
+import type { TranslateFn } from "@/lib/i18n"
 
 export interface AutoReplyRule {
   id: string
@@ -38,6 +40,18 @@ export interface AutoReplyRule {
   waSessionId: string | null
   enabled: boolean
   priority: number
+}
+
+function matchTypeLabel(value: AutoReplyRule["matchType"], t: TranslateFn) {
+  if (value === "contains") return t("Contains")
+  if (value === "exact") return t("Exact match")
+  return t("Regex")
+}
+
+function contextLabel(value: AutoReplyRule["context"], t: TranslateFn) {
+  if (value === "all") return t("All chats")
+  if (value === "private") return t("Direct only")
+  return t("Groups only")
 }
 
 export function AutoReplyList({
@@ -51,6 +65,8 @@ export function AutoReplyList({
   onDelete: (id: string) => void
   onEdit: (rule: AutoReplyRule) => void
 }) {
+  const t = useT()
+
   if (rules.length === 0) {
     return (
       <Empty className="py-10">
@@ -58,9 +74,9 @@ export function AutoReplyList({
           <EmptyMedia variant="icon">
             <ReplyIcon />
           </EmptyMedia>
-          <EmptyTitle>No auto-reply rules yet</EmptyTitle>
+          <EmptyTitle>{t("No auto-reply rules yet")}</EmptyTitle>
           <EmptyDescription>
-            Add one to reply to keywords automatically.
+            {t("Add one to reply to keywords automatically.")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -71,10 +87,10 @@ export function AutoReplyList({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Keyword</TableHead>
-          <TableHead>Match</TableHead>
-          <TableHead>Context</TableHead>
-          <TableHead>Reply</TableHead>
+          <TableHead>{t("Keyword")}</TableHead>
+          <TableHead>{t("Match")}</TableHead>
+          <TableHead>{t("Context")}</TableHead>
+          <TableHead>{t("Reply")}</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">{""}</TableHead>
         </TableRow>
@@ -85,11 +101,11 @@ export function AutoReplyList({
             <TableCell className="font-medium">{r.keyword}</TableCell>
             <TableCell>
               <Badge variant="outline" className="capitalize">
-                {r.matchType}
+                {matchTypeLabel(r.matchType, t)}
               </Badge>
             </TableCell>
             <TableCell className="text-sm text-muted-foreground capitalize">
-              {r.context}
+              {contextLabel(r.context, t)}
             </TableCell>
             <TableCell className="max-w-64 truncate text-sm text-muted-foreground">
               {r.replyText}
@@ -99,10 +115,14 @@ export function AutoReplyList({
                 <Switch
                   checked={r.enabled}
                   onCheckedChange={(next) => onToggle(r.id, next)}
-                  aria-label={`${r.enabled ? "Disable" : "Enable"} rule "${r.keyword}"`}
+                  aria-label={
+                    r.enabled
+                      ? t('Disable rule "{keyword}"', { keyword: r.keyword })
+                      : t('Enable rule "{keyword}"', { keyword: r.keyword })
+                  }
                 />
                 <span className="text-xs text-muted-foreground">
-                  {r.enabled ? "On" : "Off"}
+                  {r.enabled ? t("On") : t("Off")}
                 </span>
               </div>
             </TableCell>
@@ -111,7 +131,9 @@ export function AutoReplyList({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Edit rule "${r.keyword}"`}
+                  aria-label={t('Edit rule "{keyword}"', {
+                    keyword: r.keyword,
+                  })}
                   onClick={() => onEdit(r)}
                 >
                   <PencilIcon className="size-4" />
@@ -125,17 +147,19 @@ export function AutoReplyList({
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>
-                        Delete auto-reply rule?
+                        {t("Delete auto-reply rule?")}
                       </AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete the rule for &ldquo;
-                        {r.keyword}&rdquo;. This can&rsquo;t be undone.
+                        {t(
+                          "This will permanently delete the rule for “{keyword}”. This can’t be undone.",
+                          { keyword: r.keyword }
+                        )}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                       <AlertDialogAction onClick={() => onDelete(r.id)}>
-                        Delete
+                        {t("Delete")}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>

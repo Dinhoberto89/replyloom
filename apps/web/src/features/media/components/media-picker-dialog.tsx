@@ -22,6 +22,7 @@ import type { MediaAssetType } from "../hooks/use-media-assets"
 import { MediaAssetGrid, assetLabel } from "./media-asset-grid"
 import type { MediaAssetRow, AssetFilter } from "./media-asset-grid"
 import { shownOf, totalOf } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
 
 export interface PickedMedia {
   mediaKey: string
@@ -42,6 +43,7 @@ export function MediaPickerDialog({
   onOpenChange: (open: boolean) => void
   onPick: (asset: PickedMedia) => void
 }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<AssetFilter>("all")
@@ -114,9 +116,9 @@ export function MediaPickerDialog({
       })
       onOpenChange(false)
       if (created) setSelectedId(created.id)
-      toast.success("Uploaded — attached to this template")
+      toast.success(t("Uploaded — attached to this template"))
     } catch (err: any) {
-      toast.error(err?.message ?? "Upload failed.")
+      toast.error(err?.message ?? t("Upload failed."))
     } finally {
       setUploading(false)
     }
@@ -138,9 +140,9 @@ export function MediaPickerDialog({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full gap-0 sm:max-w-xl">
         <SheetHeader className="border-b p-5 pe-14 text-start">
-          <SheetTitle>Pick from gallery</SheetTitle>
+          <SheetTitle>{t("Pick from gallery")}</SheetTitle>
           <SheetDescription>
-            Choose an image, video, audio clip, or document to attach.
+            {t("Choose an image, video, audio clip, or document to attach.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -183,7 +185,7 @@ export function MediaPickerDialog({
             ) : (
               <UploadIcon />
             )}
-            {uploading ? "Uploading…" : "Upload new"}
+            {uploading ? t("Uploading…") : t("Upload new")}
           </Button>
           <Button
             onClick={confirm}
@@ -191,7 +193,7 @@ export function MediaPickerDialog({
             className="w-full sm:w-auto"
           >
             <CheckIcon />
-            {selected ? `Use ${assetLabel(selected)}` : "Select an asset"}
+            {selected ? t("Use {name}", { name: assetLabel(selected) }) : t("Select an asset")}
           </Button>
         </div>
       </SheetContent>

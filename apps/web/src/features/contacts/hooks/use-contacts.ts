@@ -22,6 +22,7 @@ import {
 } from "@workspace/db"
 import { normalizePhoneNumber } from "@workspace/db/phone"
 import { withSafeErrors } from "@/lib/errors"
+import { st } from "@/lib/i18n/server"
 import { toEpochSeconds } from "@/lib/dates"
 import { requireCurrentWorkspaceId, requirePermission, requireCurrentPermission } from "@/lib/auth"
 import { cursorLimit, decodeCursor, toCursorPage } from "@/lib/cursor"
@@ -496,7 +497,9 @@ export const createContact = createServerFn({ method: "POST" })
       )
       if (!normalized.ok)
         throw new Error(
-          `That doesn't look like a valid phone number (${normalized.reason.toLowerCase()}).`
+          st("That doesn't look like a valid phone number ({reason}).", {
+            reason: normalized.reason.toLowerCase(),
+          })
         )
 
       // Phone number is this app's durable contact identity (see
@@ -616,7 +619,11 @@ export const bulkImportContacts = createServerFn({ method: "POST" })
     }) => {
       if (!Array.isArray(data.rows)) throw new Error("rows must be an array")
       if (data.rows.length > MAX_IMPORT_ROWS_PER_CALL) {
-        throw new Error(`Import at most ${MAX_IMPORT_ROWS_PER_CALL} rows per request.`)
+        throw new Error(
+          st("Import at most {max} rows per request.", {
+            max: MAX_IMPORT_ROWS_PER_CALL,
+          })
+        )
       }
       return data
     }
@@ -681,7 +688,7 @@ export const bulkImportContacts = createServerFn({ method: "POST" })
             results.push({ phoneNumber: row.e164, name: row.name, status: "updated" })
           } else {
             skipped++
-            results.push({ phoneNumber: row.e164, name: row.name, status: "skipped", reason: "Already a contact" })
+            results.push({ phoneNumber: row.e164, name: row.name, status: "skipped", reason: st("Already a contact") })
           }
           continue
         }
@@ -737,7 +744,7 @@ export const bulkImportContacts = createServerFn({ method: "POST" })
           results.push({ phoneNumber: e164, name: row.name ?? undefined, status: "created" })
         } else {
           skipped++ // lost a race with live sync (same jid inserted meanwhile)
-          results.push({ phoneNumber: e164, name: row.name ?? undefined, status: "skipped", reason: "Already a contact" })
+          results.push({ phoneNumber: e164, name: row.name ?? undefined, status: "skipped", reason: st("Already a contact") })
         }
       }
 

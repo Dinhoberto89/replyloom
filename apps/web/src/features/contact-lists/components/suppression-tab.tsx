@@ -24,8 +24,10 @@ import {
 import { SearchIcon, ShieldCheckIcon, ShieldOffIcon } from "lucide-react"
 import { getSuppressedContacts, setContactSuppression } from "../hooks/use-contact-lists"
 import { shownOf, totalOf } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
 
 export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
 
@@ -44,9 +46,9 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
     mutationFn: setContactSuppression,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["suppressed-contacts", workspaceId] })
-      toast.success("Contact can be broadcast to again")
+      toast.success(t("Contact can be broadcast to again"))
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't update this contact."),
+    onError: (err: any) => toast.error(err?.message ?? t("Couldn't update this contact.")),
   })
 
   const rows = suppressedQuery.data?.pages.flatMap((p) => p.items) ?? []
@@ -57,14 +59,14 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search suppressed contacts..."
+            placeholder={t("Search suppressed contacts...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-8 w-72 ps-8"
           />
         </div>
         <p className="hidden text-xs text-muted-foreground md:block">
-          Contacts here never receive broadcasts — replying to STOP adds them automatically.
+          {t("Contacts here never receive broadcasts — replying to STOP adds them automatically.")}
         </p>
       </div>
 
@@ -72,8 +74,8 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
         <Table containerClassName="min-h-0 flex-1 overflow-auto">
           <TableHeader className="sticky top-0 z-10 bg-muted">
             <TableRow>
-              <TableHead>Contact</TableHead>
-              <TableHead>Reason</TableHead>
+              <TableHead>{t("Contact")}</TableHead>
+              <TableHead>{t("Reason")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -81,7 +83,7 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={3} className="h-24 text-center text-sm text-muted-foreground">
-                  Loading...
+                  {t("Loading...")}
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
@@ -92,11 +94,11 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
                       <EmptyMedia variant="icon">
                         <ShieldCheckIcon />
                       </EmptyMedia>
-                      <EmptyTitle>{search ? "No matches" : "Nobody is suppressed"}</EmptyTitle>
+                      <EmptyTitle>{search ? t("No matches") : t("Nobody is suppressed")}</EmptyTitle>
                       <EmptyDescription>
                         {search
-                          ? `Nothing matches "${search}".`
-                          : "Contacts who opt out or are suppressed by an admin show up here."}
+                          ? t('Nothing matches "{query}".', { query: search })
+                          : t("Contacts who opt out or are suppressed by an admin show up here.")}
                       </EmptyDescription>
                     </EmptyHeader>
                   </Empty>
@@ -106,11 +108,11 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
               rows.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell>
-                    <div className="font-medium">{c.name ?? "Unknown"}</div>
+                    <div className="font-medium">{c.name ?? t("Unknown")}</div>
                     <div className="text-xs text-muted-foreground">{c.phoneNumber}</div>
                   </TableCell>
                   <TableCell className="capitalize text-muted-foreground">
-                    {c.doNotBroadcastReason?.replace(/_/g, " ") ?? "—"}
+                    {c.doNotBroadcastReason ? t(c.doNotBroadcastReason.replace(/_/g, " ")) : "—"}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
@@ -118,7 +120,7 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
                       size="sm"
                       title={
                         c.doNotBroadcastReason === "opted_out"
-                          ? "This contact opted out themselves -- only they can opt back in"
+                          ? t("This contact opted out themselves — only they can opt back in")
                           : undefined
                       }
                       disabled={unsuppressMutation.isPending || c.doNotBroadcastReason === "opted_out"}
@@ -129,7 +131,7 @@ export function SuppressionTab({ workspaceId }: { workspaceId: string }) {
                       }
                     >
                       <ShieldOffIcon className="size-3.5" />
-                      Clear
+                      {t("Clear")}
                     </Button>
                   </TableCell>
                 </TableRow>

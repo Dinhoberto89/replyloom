@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import { waApi } from "@/lib/wa-api"
 import type { MediaMeta } from "@workspace/db"
+import { useI18n } from "@/lib/i18n"
 
 export interface MessageMediaData {
   type: "image" | "video" | "audio" | "document" | "sticker"
@@ -35,7 +36,13 @@ function formatDuration(seconds?: number): string {
 }
 
 /** Unavailable placeholder -- an older message from before media capture existed, or the download failed. */
-function UnavailableMedia({ type }: { type: MessageMediaData["type"] }) {
+function UnavailableMedia({
+  type,
+  t,
+}: {
+  type: MessageMediaData["type"]
+  t: (key: string, vars?: Record<string, string | number>) => string
+}) {
   const Icon = {
     image: ImageIcon,
     video: VideoIcon,
@@ -44,16 +51,16 @@ function UnavailableMedia({ type }: { type: MessageMediaData["type"] }) {
     sticker: ImageIcon,
   }[type]
   const label = {
-    image: "Photo",
-    video: "Video",
-    audio: "Voice message",
-    document: "Document",
-    sticker: "Sticker",
+    image: t("Photo"),
+    video: t("Video"),
+    audio: t("Voice message"),
+    document: t("Document"),
+    sticker: t("Sticker"),
   }[type]
   return (
     <div className="flex items-center gap-2 rounded-xl border border-dashed border-border/70 px-3 py-2.5 text-xs text-muted-foreground">
       <Icon className="size-4 shrink-0 opacity-60" />
-      {label} unavailable
+      {t("{label} unavailable", { label })}
     </div>
   )
 }
@@ -68,6 +75,7 @@ function VoiceNotePlayer({
   ptt: boolean
   duration?: number
 }) {
+  const { t } = useI18n()
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -105,7 +113,7 @@ function VoiceNotePlayer({
       <audio ref={audioRef} src={src} preload="metadata" className="hidden" />
       <button
         type="button"
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={t(playing ? "Pause" : "Play")}
         onClick={toggle}
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-current/10 hover:bg-current/20"
       >
@@ -144,6 +152,7 @@ export function MessageMedia({
   data: MessageMediaData
   caption?: string | null
 }) {
+  const { t } = useI18n()
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const lightboxCloseRef = useRef<HTMLButtonElement>(null)
 
@@ -164,7 +173,7 @@ export function MessageMedia({
     }
   }, [lightboxOpen])
 
-  if (!data.mediaKey) return <UnavailableMedia type={data.type} />
+  if (!data.mediaKey) return <UnavailableMedia type={data.type} t={t} />
 
   const src = waApi.mediaUrl(data.mediaKey)
 
@@ -174,12 +183,12 @@ export function MessageMedia({
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          aria-label="View photo"
+          aria-label={t("View photo")}
           className="block max-w-72 overflow-hidden rounded-lg"
         >
           <img
             src={src}
-            alt={caption ?? "Photo"}
+            alt={caption ?? t("Photo")}
             className="max-h-80 w-full object-cover"
             loading="lazy"
           />
@@ -195,7 +204,7 @@ export function MessageMedia({
             <button
               ref={lightboxCloseRef}
               type="button"
-              aria-label="Close"
+              aria-label={t("Close")}
               className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
               onClick={() => setLightboxOpen(false)}
             >
@@ -203,7 +212,7 @@ export function MessageMedia({
             </button>
             <img
               src={src}
-              alt={caption ?? "Photo"}
+              alt={caption ?? t("Photo")}
               className="max-h-full max-w-full rounded-lg object-contain"
               onClick={(e) => e.stopPropagation()}
             />
@@ -217,7 +226,7 @@ export function MessageMedia({
     return (
       <img
         src={src}
-        alt="Sticker"
+        alt={t("Sticker")}
         className="size-32 object-contain"
         loading="lazy"
       />
@@ -247,7 +256,7 @@ export function MessageMedia({
   }
 
   // document
-  const fileName = data.mediaMeta?.fileName ?? "Document"
+  const fileName = data.mediaMeta?.fileName ?? t("Document")
   const size = formatBytes(data.mediaMeta?.fileSizeBytes)
   return (
     <a

@@ -20,6 +20,7 @@ import {
 } from "@workspace/ui/components/sheet"
 import { createWorkspaceSchema  } from "@/lib/schemas"
 import type {CreateWorkspaceInput} from "@/lib/schemas";
+import { useI18n } from "@/lib/i18n"
 
 export function CreateWorkspaceDialog({
   open,
@@ -32,6 +33,7 @@ export function CreateWorkspaceDialog({
   onCreate: (name: string) => void
   pending?: boolean
 }) {
+  const { t } = useI18n()
   const form = useForm<CreateWorkspaceInput>({
     resolver: zodResolver(createWorkspaceSchema),
     defaultValues: { name: "" },
@@ -52,11 +54,11 @@ export function CreateWorkspaceDialog({
     >
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>Create a new workspace</SheetTitle>
+          <SheetTitle>{t("Create a new workspace")}</SheetTitle>
           <SheetDescription>
-            A fresh workspace with its own sessions, contacts and team —
-            you&rsquo;ll be its owner and it becomes your active workspace right
-            away.
+            {t(
+              "A fresh workspace with its own sessions, contacts and team — you'll be its owner and it becomes your active workspace right away."
+            )}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -66,11 +68,11 @@ export function CreateWorkspaceDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Workspace name</FormLabel>
+                  <FormLabel>{t("Workspace name")}</FormLabel>
                   <FormControl>
                     <Input
                       id="workspace-name"
-                      placeholder="e.g. Acme Support"
+                      placeholder={t("e.g. Acme Support")}
                       autoFocus
                       {...field}
                     />
@@ -81,7 +83,7 @@ export function CreateWorkspaceDialog({
             />
             <SheetFooter>
               <Button type="submit" disabled={pending}>
-                {pending ? "Creating…" : "Create workspace"}
+                {pending ? t("Creating…") : t("Create workspace")}
               </Button>
             </SheetFooter>
           </form>

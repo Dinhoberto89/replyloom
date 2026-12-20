@@ -1,12 +1,12 @@
 /** "1,240" -- or "10,000+" when the server capped a search count. */
-export function formatTotal(total: number, capped = false) {
-  return `${total.toLocaleString()}${capped ? "+" : ""}`
+export function formatTotal(total: number, capped = false, locale = "pt-BR") {
+  return `${total.toLocaleString(locale)}${capped ? "+" : ""}`
 }
 
 /** Short form for tight spots like tab badges: 999, 1.2k, 45k, 1.3M. */
-export function formatCompactCount(n: number) {
+export function formatCompactCount(n: number, locale = "pt-BR") {
   if (n < 1000) return String(n)
-  return new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(n)
+  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n)
 }
 
 /** First page of a cursor-paged infinite query carries the exact total. */

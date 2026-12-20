@@ -7,6 +7,7 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { SmileIcon } from "lucide-react"
 import { EMOJI_CATEGORIES } from "./emoji-data"
+import { useI18n } from "@/lib/i18n"
 
 export function EmojiPicker({
   onPick,
@@ -15,6 +16,7 @@ export function EmojiPicker({
   onPick: (emoji: string) => void
   disabled?: boolean
 }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [activeCategory, setActiveCategory] = useState(0)
 
@@ -27,7 +29,7 @@ export function EmojiPicker({
             size="icon"
             className="mb-0.5 shrink-0 text-muted-foreground"
             disabled={disabled}
-            aria-label="Emoji"
+            aria-label={t("Emoji")}
           />
         }
       >
@@ -43,7 +45,7 @@ export function EmojiPicker({
             <button
               key={cat.label}
               type="button"
-              title={cat.label}
+              title={t(cat.label)}
               onClick={() => setActiveCategory(i)}
               className={`shrink-0 rounded-md px-2 py-1 text-lg leading-none hover:bg-accent ${
                 activeCategory === i ? "bg-accent" : ""

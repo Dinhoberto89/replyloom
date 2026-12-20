@@ -5,6 +5,7 @@ import { withSafeErrors } from "@/lib/errors"
 import { toEpochSeconds } from "@/lib/dates"
 import { requireWorkspaceAccess, requirePermission, requireCurrentPermission } from "@/lib/auth"
 import { fetchWaWorker } from "@/lib/wa-engine"
+import { st } from "@/lib/i18n/server"
 
 function getDb() {
   return createDb(env.DB)
@@ -153,7 +154,8 @@ async function callSessionWorker(
   const json: any = await res.json().catch(() => null)
   if (!res.ok || json?.ok === false) {
     throw new Error(
-      json?.error ?? `Session worker request failed (${res.status})`
+      json?.error ??
+        st("Session worker request failed ({status}).", { status: res.status })
     )
   }
   return json

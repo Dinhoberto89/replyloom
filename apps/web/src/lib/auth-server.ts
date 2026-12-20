@@ -7,6 +7,7 @@ import { createDb } from "@workspace/db"
 import * as schema from "@workspace/db/schema"
 import { escapeHtml } from "@/lib/html"
 import { sendEmail } from "@/lib/resend"
+import { st } from "./i18n/server"
 
 // Single Better Auth instance for the Worker. D1/R2/etc bindings are static
 // per Worker deployment (not per-request), so it's safe to build this once
@@ -54,13 +55,13 @@ export const auth = betterAuth({
       try {
         await sendEmail({
           to: user.email,
-          subject: "Verify your email address",
+          subject: st("Verify your email address"),
           html: `
           <div style="font-family:sans-serif;max-width:480px;margin:0 auto">
-            <h2>Confirm your email</h2>
-            <p>Confirm ${escapeHtml(user.email)} to finish setting up your account.</p>
-            <p><a href="${url}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">Verify email</a></p>
-            <p style="color:#666;font-size:13px">If you didn't sign up, you can safely ignore this email.</p>
+            <h2>${st("Confirm your email")}</h2>
+            <p>${st("Confirm {email} to finish setting up your account.", { email: escapeHtml(user.email) })}</p>
+            <p><a href="${url}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">${st("Verify email")}</a></p>
+            <p style="color:#666;font-size:13px">${st("If you didn't sign up, you can safely ignore this email.")}</p>
           </div>`,
         })
       } catch (err) {

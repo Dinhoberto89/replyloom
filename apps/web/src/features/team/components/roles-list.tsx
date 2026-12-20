@@ -42,6 +42,8 @@ import {
 import { Panel } from "@workspace/ui/components/panel"
 import { roleFormSchema  } from "@/lib/schemas"
 import type {RoleFormInput} from "@/lib/schemas";
+import { useT } from "@/lib/i18n"
+import { roleLabel } from "@/lib/i18n/labels"
 
 export interface Role {
   id: string
@@ -68,6 +70,7 @@ function RoleForm({
   onSubmit: (values: RoleFormInput) => void
   submitLabel: string
 }) {
+  const t = useT()
   const form = useForm<RoleFormInput>({
     resolver: zodResolver(roleFormSchema),
     defaultValues: {
@@ -88,11 +91,11 @@ function RoleForm({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>{t("Name")}</FormLabel>
               <FormControl>
                 <Input
                   id="role-name"
-                  placeholder="e.g. Support Lead"
+                  placeholder={t("e.g. Support Lead")}
                   autoFocus
                   {...field}
                 />
@@ -106,11 +109,11 @@ function RoleForm({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description (optional)</FormLabel>
+              <FormLabel>{t("Description (optional)")}</FormLabel>
               <FormControl>
                 <Input
                   id="role-description"
-                  placeholder="What is this role for?"
+                  placeholder={t("What is this role for?")}
                   {...field}
                 />
               </FormControl>
@@ -123,7 +126,7 @@ function RoleForm({
           name="permissions"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Permissions</FormLabel>
+              <FormLabel>{t("Permissions")}</FormLabel>
               <div className="flex flex-col gap-3 rounded-xl border border-border p-3">
                 {permissions.map((p) => (
                   <label
@@ -141,9 +144,9 @@ function RoleForm({
                       className="mt-0.5"
                     />
                     <span>
-                      <span className="block text-sm font-medium">{p.label}</span>
+                      <span className="block text-sm font-medium">{t(p.label)}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {p.description}
+                        {t(p.description)}
                       </span>
                     </span>
                   </label>
@@ -154,7 +157,7 @@ function RoleForm({
           )}
         />
         <SheetFooter className="px-0">
-          <Button type="submit">{submitLabel}</Button>
+          <Button type="submit">{t(submitLabel)}</Button>
         </SheetFooter>
       </form>
     </Form>
@@ -174,6 +177,7 @@ export function RolesList({
   onUpdate: (roleId: string, values: RoleFormInput) => void
   onDelete: (roleId: string) => void
 }) {
+  const t = useT()
   const [createOpen, setCreateOpen] = useState(false)
   const [editing, setEditing] = useState<Role | null>(null)
   const [deleting, setDeleting] = useState<Role | null>(null)
@@ -184,13 +188,13 @@ export function RolesList({
         <Sheet open={createOpen} onOpenChange={setCreateOpen}>
           <SheetTrigger render={<Button size="sm" variant="outline" />}>
             <PlusIcon />
-            New role
+            {t("New role")}
           </SheetTrigger>
           <SheetContent side="right">
             <SheetHeader>
-              <SheetTitle>Create a role</SheetTitle>
+              <SheetTitle>{t("Create a role")}</SheetTitle>
               <SheetDescription>
-                Pick exactly what this role should be able to do.
+                {t("Pick exactly what this role should be able to do.")}
               </SheetDescription>
             </SheetHeader>
             <RoleForm
@@ -215,7 +219,7 @@ export function RolesList({
                 ) : (
                   <ShieldIcon className="size-4 text-primary" />
                 )}
-                <span className="text-sm font-medium">{r.name}</span>
+                <span className="text-sm font-medium">{roleLabel(r.name, t)}</span>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <Button
@@ -237,12 +241,12 @@ export function RolesList({
               </div>
             </div>
             {r.description && (
-              <p className="text-xs text-muted-foreground">{r.description}</p>
+              <p className="text-xs text-muted-foreground">{t(r.description)}</p>
             )}
             <div className="flex flex-wrap gap-1">
               {r.permissions.length === 0 ? (
                 <span className="text-xs text-muted-foreground">
-                  No permissions granted
+                  {t("No permissions granted")}
                 </span>
               ) : (
                 r.permissions.slice(0, 4).map((key) => {
@@ -253,14 +257,14 @@ export function RolesList({
                       variant="secondary"
                       className="text-[10px]"
                     >
-                      {def?.label ?? key}
+                      {def ? t(def.label) : key}
                     </Badge>
                   )
                 })
               )}
               {r.permissions.length > 4 && (
                 <Badge variant="outline" className="text-[10px]">
-                  +{r.permissions.length - 4} more
+                  {t("+{count} more", { count: r.permissions.length - 4 })}
                 </Badge>
               )}
             </div>
@@ -274,11 +278,17 @@ export function RolesList({
       >
         <SheetContent side="right">
           <SheetHeader>
-            <SheetTitle>Edit {editing?.name}</SheetTitle>
+            <SheetTitle>
+              {t("Edit {name}", {
+                name: editing ? roleLabel(editing.name, t) : "",
+              })}
+            </SheetTitle>
             <SheetDescription>
               {editing?.isDefault
-                ? "This is a built-in role — you can still adjust its permissions."
-                : "Update this role's name, description or permissions."}
+                ? t(
+                    "This is a built-in role — you can still adjust its permissions."
+                  )
+                : t("Update this role's name, description or permissions.")}
             </SheetDescription>
           </SheetHeader>
           {editing && (
@@ -306,22 +316,25 @@ export function RolesList({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Delete the {deleting?.name} role?
+              {t("Delete the {name} role?", {
+                name: deleting ? roleLabel(deleting.name, t) : "",
+              })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This can&rsquo;t be undone. You can only delete a role that no one
-              currently has.
+              {t(
+                "This can't be undone. You can only delete a role that no one currently has."
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (deleting) onDelete(deleting.id)
                 setDeleting(null)
               }}
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

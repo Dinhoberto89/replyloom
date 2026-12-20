@@ -1,10 +1,12 @@
 import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query"
 import { toast } from "sonner"
+import { getActiveTranslate } from "./i18n/translate"
 
 function errorMessage(error: unknown) {
+  const t = getActiveTranslate()
   return error instanceof Error && error.message
-    ? error.message
-    : "Something went wrong. Please try again."
+    ? t(error.message)
+    : t("Something went wrong. Please try again.")
 }
 
 // One client per request on the server, one singleton in the browser.

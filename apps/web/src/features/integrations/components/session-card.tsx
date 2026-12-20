@@ -25,6 +25,7 @@ import {
   ArrowUpRightIcon,
 } from "lucide-react"
 import { useState } from "react"
+import { useI18n } from "@/lib/i18n"
 
 interface Session {
   id: string
@@ -70,6 +71,7 @@ export function SessionCard({
   onDisconnect: (id: string) => void
   onDelete: (id: string) => void
 }) {
+  const { t } = useI18n()
   const [confirmDisconnect, setConfirmDisconnect] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteConfirmText, setDeleteConfirmText] = useState("")
@@ -101,7 +103,7 @@ export function SessionCard({
             </button>
           ) : (
             <span className="text-xs text-muted-foreground">
-              Not linked to a number yet
+              {t("Not linked to a number yet")}
             </span>
           )}
         </div>
@@ -113,7 +115,7 @@ export function SessionCard({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {STATUS_LABEL[session.status]}
+        {t(STATUS_LABEL[session.status])}
       </p>
 
       <div className="mt-1 flex items-center justify-between gap-2 border-t border-border pt-3">
@@ -123,10 +125,10 @@ export function SessionCard({
           onClick={() => onOpenConnect(session.id)}
         >
           {isConnected
-            ? "View integration"
+            ? t("View integration")
             : isPending
-              ? "Show QR code"
-              : "Connect"}
+              ? t("Show QR code")
+              : t("Connect")}
         </Button>
         <div className="flex items-center gap-1">
           <Switch
@@ -135,7 +137,7 @@ export function SessionCard({
               if (checked) onOpenConnect(session.id)
               else setConfirmDisconnect(true)
             }}
-            aria-label={isConnected ? "Disconnect" : "Connect"}
+            aria-label={isConnected ? t("Disconnect") : t("Connect")}
           />
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -149,7 +151,7 @@ export function SessionCard({
                 onClick={() => setConfirmDelete(true)}
               >
                 <TrashIcon />
-                Delete integration
+                {t("Delete integration")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -159,21 +161,20 @@ export function SessionCard({
       <AlertDialog open={confirmDisconnect} onOpenChange={setConfirmDisconnect}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Disconnect {session.label}?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Disconnect {label}?", { label: session.label })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This integration will stop sending and receiving messages until
-              you scan a new QR code to reconnect it.
+              {t("This integration will stop sending and receiving messages until you scan a new QR code to reconnect it.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 onDisconnect(session.id)
                 setConfirmDisconnect(false)
               }}
             >
-              Disconnect
+              {t("Disconnect")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -188,17 +189,14 @@ export function SessionCard({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {session.label}?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete {label}?", { label: session.label })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes this integration and everything synced
-              from it &mdash; conversations, messages, contacts, groups,
-              campaigns and automations for this number. To pause it and keep
-              your data, use Disconnect instead. This can&rsquo;t be undone.
+              {t("This permanently deletes this integration and everything synced from it — conversations, messages, contacts, groups, campaigns and automations for this number. To pause it and keep your data, use Disconnect instead. This can't be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex flex-col gap-2 px-6 pb-6">
             <label htmlFor={`delete-confirm-${session.id}`} className="text-xs text-muted-foreground">
-              Type <span className="font-semibold text-foreground">{session.label}</span> to confirm
+              {t("Type {label} to confirm", { label: session.label })}
             </label>
             <Input
               id={`delete-confirm-${session.id}`}
@@ -209,7 +207,7 @@ export function SessionCard({
             />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={!canDelete}
               onClick={() => {
@@ -219,7 +217,7 @@ export function SessionCard({
                 setDeleteConfirmText("")
               }}
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -5,6 +5,7 @@ import { Moon, Sun } from "lucide-react"
 import { flushSync } from "react-dom"
 
 import { cn } from "cn"
+import { useI18n } from "@workspace/ui/lib/i18n"
 
 // Adapted from Magic UI's AnimatedThemeToggler (MIT).
 // https://magicui.design/docs/components/animated-theme-toggler
@@ -157,6 +158,7 @@ export const AnimatedThemeToggler = ({
   children,
   ...props
 }: AnimatedThemeTogglerProps) => {
+  const { t } = useI18n()
   const shape = variant ?? "circle"
   const isControlled = theme !== undefined
   const [internalIsDark, setInternalIsDark] = useState(false)
@@ -312,7 +314,7 @@ export const AnimatedThemeToggler = ({
       {...props}
     >
       {children ?? (isDark ? <Sun /> : <Moon />)}
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">{t("Toggle theme")}</span>
     </button>
   )
 }

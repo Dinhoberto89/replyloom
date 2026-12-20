@@ -24,6 +24,7 @@ import {
 import { Loader2Icon, PlusIcon } from "lucide-react"
 import { createWebhookSchema  } from "@/lib/schemas"
 import type {CreateWebhookInput} from "@/lib/schemas";
+import { useT } from "@/lib/i18n"
 
 export type { CreateWebhookInput } from "@/lib/schemas"
 
@@ -39,6 +40,7 @@ export function CreateWebhookDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const t = useT()
 
   const form = useForm<CreateWebhookInput>({
     resolver: zodResolver(createWebhookSchema),
@@ -68,14 +70,15 @@ export function CreateWebhookDialog({
     }}>
       <SheetTrigger render={<Button />}>
         <PlusIcon />
-        New Webhook
+        {t("New Webhook")}
       </SheetTrigger>
       <SheetContent side="right">
         <SheetHeader>
-          <SheetTitle>Create Webhook</SheetTitle>
+          <SheetTitle>{t("Create Webhook")}</SheetTitle>
           <SheetDescription>
-            We'll POST a signed JSON payload to this URL for each event you
-            subscribe to.
+            {t(
+              "We'll POST a signed JSON payload to this URL for each event you subscribe to."
+            )}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -85,12 +88,12 @@ export function CreateWebhookDialog({
               name="url"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Endpoint URL</FormLabel>
+                  <FormLabel>{t("Endpoint URL")}</FormLabel>
                   <FormControl>
                     <Input
                       id="webhook-url"
                       type="url"
-                      placeholder="https://your-server.com/webhooks/whatsapp"
+                      placeholder={t("https://your-server.com/webhooks/whatsapp")}
                       {...field}
                     />
                   </FormControl>
@@ -104,7 +107,7 @@ export function CreateWebhookDialog({
               name="events"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Events</FormLabel>
+                  <FormLabel>{t("Events")}</FormLabel>
                   <div className="flex flex-col gap-1 rounded-md border p-2">
                     {AVAILABLE_EVENTS.map((e) => (
                       <label
@@ -120,7 +123,7 @@ export function CreateWebhookDialog({
                             field.onChange(next)
                           }}
                         />
-                        {e.label}
+                        {t(e.label)}
                       </label>
                     ))}
                   </div>
@@ -135,7 +138,7 @@ export function CreateWebhookDialog({
                 disabled={submitting || form.watch("events").length === 0}
               >
                 {submitting && <Loader2Icon className="animate-spin" />}
-                {submitting ? "Creating…" : "Create webhook"}
+                {submitting ? t("Creating…") : t("Create webhook")}
               </Button>
             </SheetFooter>
           </form>

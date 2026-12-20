@@ -33,6 +33,7 @@ import { getSessions } from "@/features/integrations/hooks/use-sessions"
 import type { AutoReplyRule } from "./auto-reply-list"
 import { createAutoReplySchema  } from "@/lib/schemas"
 import type {CreateAutoReplyInput} from "@/lib/schemas";
+import { useT } from "@/lib/i18n"
 
 export type { CreateAutoReplyInput } from "@/lib/schemas"
 
@@ -52,6 +53,7 @@ export function CreateAutoReplyDialog({
   const editing = Boolean(rule)
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const t = useT()
 
   const form = useForm<CreateAutoReplyInput>({
     resolver: zodResolver(createAutoReplySchema),
@@ -127,16 +129,20 @@ export function CreateAutoReplyDialog({
       {!editing && (
         <SheetTrigger render={<Button />}>
           <PlusIcon />
-          New Rule
+          {t("New Rule")}
         </SheetTrigger>
       )}
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>
-            {editing ? "Edit Auto-Reply Rule" : "Create Auto-Reply Rule"}
+            {editing
+              ? t("Edit Auto-Reply Rule")
+              : t("Create Auto-Reply Rule")}
           </SheetTitle>
           <SheetDescription>
-            Reply automatically when an incoming message matches a keyword.
+            {t(
+              "Reply automatically when an incoming message matches a keyword."
+            )}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -146,11 +152,11 @@ export function CreateAutoReplyDialog({
               name="keyword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Keyword</FormLabel>
+                  <FormLabel>{t("Keyword")}</FormLabel>
                   <FormControl>
                     <Input
                       id="rule-keyword"
-                      placeholder="e.g. pricing"
+                      placeholder={t("e.g. pricing")}
                       {...field}
                     />
                   </FormControl>
@@ -165,7 +171,7 @@ export function CreateAutoReplyDialog({
                 name="matchType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Match type</FormLabel>
+                    <FormLabel>{t("Match type")}</FormLabel>
                     <Select value={field.value} onValueChange={(v) => field.onChange(v)}>
                       <FormControl>
                         <SelectTrigger>
@@ -174,18 +180,18 @@ export function CreateAutoReplyDialog({
                               v == null
                                 ? ""
                                 : v === "contains"
-                                  ? "Contains"
+                                  ? t("Contains")
                                   : v === "exact"
-                                    ? "Exact match"
-                                    : "Regex"
+                                    ? t("Exact match")
+                                    : t("Regex")
                             }
                           </SelectValue>
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="contains">Contains</SelectItem>
-                        <SelectItem value="exact">Exact match</SelectItem>
-                        <SelectItem value="regex">Regex</SelectItem>
+                        <SelectItem value="contains">{t("Contains")}</SelectItem>
+                        <SelectItem value="exact">{t("Exact match")}</SelectItem>
+                        <SelectItem value="regex">{t("Regex")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -197,7 +203,7 @@ export function CreateAutoReplyDialog({
                 name="context"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Context</FormLabel>
+                    <FormLabel>{t("Context")}</FormLabel>
                     <Select value={field.value} onValueChange={(v) => field.onChange(v)}>
                       <FormControl>
                         <SelectTrigger>
@@ -206,18 +212,18 @@ export function CreateAutoReplyDialog({
                               v == null
                                 ? ""
                                 : v === "all"
-                                  ? "All chats"
+                                  ? t("All chats")
                                   : v === "private"
-                                    ? "Direct only"
-                                    : "Groups only"
+                                    ? t("Direct only")
+                                    : t("Groups only")
                             }
                           </SelectValue>
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="all">All chats</SelectItem>
-                        <SelectItem value="private">Direct only</SelectItem>
-                        <SelectItem value="group">Groups only</SelectItem>
+                        <SelectItem value="all">{t("All chats")}</SelectItem>
+                        <SelectItem value="private">{t("Direct only")}</SelectItem>
+                        <SelectItem value="group">{t("Groups only")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -231,21 +237,21 @@ export function CreateAutoReplyDialog({
               name="waSessionId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Applies to session</FormLabel>
+                  <FormLabel>{t("Applies to session")}</FormLabel>
                   <Select value={field.value ?? "all"} onValueChange={(v) => field.onChange(v ?? "all")}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue>
                           {(v) =>
                             v == null || v === "all"
-                              ? "Every session"
+                              ? t("Every session")
                               : (sessions.find((s) => s.id === v)?.label ?? "")
                           }
                         </SelectValue>
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="all">Every session</SelectItem>
+                      <SelectItem value="all">{t("Every session")}</SelectItem>
                       {sessions.map((s) => (
                         <SelectItem key={s.id} value={s.id}>
                           {s.label}
@@ -263,7 +269,7 @@ export function CreateAutoReplyDialog({
               name="replyText"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reply text</FormLabel>
+                  <FormLabel>{t("Reply text")}</FormLabel>
                   <FormControl>
                     <textarea
                       id="rule-reply"
@@ -283,10 +289,10 @@ export function CreateAutoReplyDialog({
               >
                 {submitting && <Loader2Icon className="animate-spin" />}
                 {submitting
-                  ? "Saving..."
+                  ? t("Saving...")
                   : editing
-                    ? "Save changes"
-                    : "Create rule"}
+                    ? t("Save changes")
+                    : t("Create rule")}
               </Button>
             </SheetFooter>
           </form>

@@ -12,6 +12,8 @@ import {
 } from "@/features/workspaces/hooks/use-workspaces"
 import { CreateWorkspaceDialog } from "./create-workspace-dialog"
 import { AvatarListSkeleton } from "@/components/skeletons"
+import { useI18n } from "@/lib/i18n"
+import { roleLabel } from "@/lib/i18n/labels"
 
 function workspaceInitials(name: string): string {
   return name
@@ -23,6 +25,7 @@ function workspaceInitials(name: string): string {
 }
 
 export function WorkspacesPanel() {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [createOpen, setCreateOpen] = useState(false)
 
@@ -39,7 +42,7 @@ export function WorkspacesPanel() {
       window.location.href = "/inbox"
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't switch workspaces."),
+      toast.error(t(err?.message ?? "Couldn't switch workspaces.")),
   })
 
   const createMutation = useMutation({
@@ -47,25 +50,25 @@ export function WorkspacesPanel() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-workspaces"] })
       setCreateOpen(false)
-      toast.success("Workspace created")
+      toast.success(t("Workspace created"))
       window.location.href = "/inbox"
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't create the workspace."),
+      toast.error(t(err?.message ?? "Couldn't create the workspace.")),
   })
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Workspaces</h2>
+          <h2 className="text-lg font-semibold">{t("Workspaces")}</h2>
           <p className="text-sm text-muted-foreground">
-            Switch between workspaces you belong to, or start a new one.
+            {t("Switch between workspaces you belong to, or start a new one.")}
           </p>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           <PlusIcon />
-          Create workspace
+          {t("Create workspace")}
         </Button>
       </div>
 
@@ -87,12 +90,12 @@ export function WorkspacesPanel() {
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{ws.name}</span>
                   <span className="text-xs text-muted-foreground capitalize">
-                    {ws.role}
+                    {roleLabel(ws.role, t)}
                   </span>
                 </div>
               </div>
               {ws.active ? (
-                <Badge variant="secondary">Active</Badge>
+                <Badge variant="secondary">{t("Active")}</Badge>
               ) : (
                 <Button
                   variant="outline"
@@ -100,7 +103,7 @@ export function WorkspacesPanel() {
                   onClick={() => switchMutation.mutate(ws.id)}
                   disabled={switchMutation.isPending}
                 >
-                  Switch to this
+                  {t("Switch to this")}
                 </Button>
               )}
             </div>

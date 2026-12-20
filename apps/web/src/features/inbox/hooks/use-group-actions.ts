@@ -8,8 +8,10 @@ import {
   serverGroupInviteLink,
   serverToggleGroupEphemeral,
 } from "@/lib/wa-server"
+import { useI18n } from "@/lib/i18n"
 
 export function useCreateGroup(_workspaceId: string) {
+  const { t } = useI18n()
   return useMutation({
     mutationFn: (vars: {
       sessionId: string
@@ -17,7 +19,7 @@ export function useCreateGroup(_workspaceId: string) {
       participants: string[]
     }) => serverCreateGroup({ data: vars }),
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't create the group."),
+      toast.error(err?.message ?? t("Couldn't create the group.")),
   })
 }
 
@@ -26,6 +28,7 @@ export function useCreateGroup(_workspaceId: string) {
  * view needs, sharing one query-invalidation strategy (group members +
  * conversations both depend on this). */
 export function useGroupActions(workspaceId: string, groupJid: string | null) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
 
   function invalidate() {
@@ -45,10 +48,14 @@ export function useGroupActions(workspaceId: string, groupJid: string | null) {
       }),
     onSuccess: (_res, vars) => {
       invalidate()
-      const verb = { add: "added", remove: "removed", promote: "promoted", demote: "demoted" }[vars.action]
-      toast.success(`Participant${vars.participants.length > 1 ? "s" : ""} ${verb}`)
+      const verb = { add: t("added"), remove: t("removed"), promote: t("promoted"), demote: t("demoted") }[vars.action]
+      toast.success(
+        vars.participants.length > 1
+          ? t("Participants {verb}", { verb })
+          : t("Participant {verb}", { verb })
+      )
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't update participants."),
+    onError: (err: any) => toast.error(err?.message ?? t("Couldn't update participants.")),
   })
 
   const updateSettings = useMutation({
@@ -63,9 +70,9 @@ export function useGroupActions(workspaceId: string, groupJid: string | null) {
       }),
     onSuccess: () => {
       invalidate()
-      toast.success("Group updated")
+      toast.success(t("Group updated"))
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't update the group."),
+    onError: (err: any) => toast.error(err?.message ?? t("Couldn't update the group.")),
   })
 
   const leave = useMutation({
@@ -73,22 +80,22 @@ export function useGroupActions(workspaceId: string, groupJid: string | null) {
       serverLeaveGroup({ data: { sessionId: vars.sessionId, groupJid: groupJid! } }),
     onSuccess: () => {
       invalidate()
-      toast.success("Left the group")
+      toast.success(t("Left the group"))
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't leave the group."),
+    onError: (err: any) => toast.error(err?.message ?? t("Couldn't leave the group.")),
   })
 
   const inviteLink = useMutation({
     mutationFn: (vars: { sessionId: string; action: "get" | "revoke" }) =>
       serverGroupInviteLink({ data: { sessionId: vars.sessionId, groupJid: groupJid!, action: vars.action } }),
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't fetch the invite link."),
+    onError: (err: any) => toast.error(err?.message ?? t("Couldn't fetch the invite link.")),
   })
 
   const setEphemeral = useMutation({
     mutationFn: (vars: { sessionId: string; duration: number }) =>
       serverToggleGroupEphemeral({ data: { sessionId: vars.sessionId, groupJid: groupJid!, duration: vars.duration } }),
-    onSuccess: () => toast.success("Disappearing messages updated"),
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't update disappearing messages."),
+    onSuccess: () => toast.success(t("Disappearing messages updated")),
+    onError: (err: any) => toast.error(err?.message ?? t("Couldn't update disappearing messages.")),
   })
 
   return { updateParticipants, updateSettings, leave, inviteLink, setEphemeral }

@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers"
+import { st } from "./i18n/server"
 
 /**
  * Routes a request to apps/worker.
@@ -68,7 +69,11 @@ export async function readEngineJson<T>(
         ? body.error
         : undefined
     throw new Error(
-      message || `WhatsApp worker request failed (${response.status})`
+      message
+        ? st(message)
+        : st("WhatsApp worker request failed ({status}).", {
+            status: response.status,
+          })
     )
   }
   return body as T

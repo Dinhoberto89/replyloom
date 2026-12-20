@@ -32,6 +32,7 @@ import { callEngine } from "@/lib/wa-engine"
 import { requireWorkspaceAccess, requirePermission, requireCurrentPermission } from "@/lib/auth"
 import { cursorLimit, decodeCursor, toCursorPage } from "@/lib/cursor"
 import { COUNTER, readCount } from "@/lib/counts"
+import { st, getRequestLocale } from "@/lib/i18n/server"
 
 function getDb() {
   return createDb(env.DB)
@@ -178,7 +179,10 @@ export const createCampaign = createServerFn({ method: "POST" })
 
       if (list.usableAfter && list.usableAfter > now) {
         throw new UserFacingError(
-          `This list isn't usable yet -- it's still aging (usable at ${list.usableAfter.toLocaleString()}). New members must sit for 24h before a list can be broadcast to.`
+          st(
+            "This list isn't usable yet -- it's still aging (usable at {date}). New members must sit for 24h before a list can be broadcast to.",
+            { date: list.usableAfter.toLocaleString(getRequestLocale()) }
+          )
         )
       }
       if (list.lastUsedAt) {
@@ -186,7 +190,10 @@ export const createCampaign = createServerFn({ method: "POST" })
         const nextUsable = new Date(list.lastUsedAt.getTime() + minIntervalMs)
         if (nextUsable > now) {
           throw new UserFacingError(
-            `This list was already used for a broadcast recently. It can be used again after ${nextUsable.toLocaleString()}.`
+            st(
+              "This list was already used for a broadcast recently. It can be used again after {date}.",
+              { date: nextUsable.toLocaleString(getRequestLocale()) }
+            )
           )
         }
       }
@@ -202,7 +209,10 @@ export const createCampaign = createServerFn({ method: "POST" })
       }
       if (eligibleContactIds.length > settings.recipientCeiling) {
         throw new UserFacingError(
-          `This list resolves to ${eligibleContactIds.length} eligible contacts, which exceeds this workspace's broadcast limit of ${settings.recipientCeiling}. Split it into multiple lists/campaigns spread over multiple days.`
+          st(
+            "This list resolves to {count} eligible contacts, which exceeds this workspace's broadcast limit of {limit}. Split it into multiple lists/campaigns spread over multiple days.",
+            { count: eligibleContactIds.length, limit: settings.recipientCeiling }
+          )
         )
       }
 
@@ -211,7 +221,9 @@ export const createCampaign = createServerFn({ method: "POST" })
         data.confirmedRecipientCount !== eligibleContactIds.length
       ) {
         throw new UserFacingError(
-          `This broadcast goes to ${eligibleContactIds.length} people. Type that number to confirm before sending.`
+          st("This broadcast goes to {count} people. Type that number to confirm before sending.", {
+            count: eligibleContactIds.length,
+          })
         )
       }
 
@@ -391,7 +403,10 @@ export const createScheduledMessage = createServerFn({ method: "POST" })
         .all()
       if (pending.length >= MAX_PENDING_SCHEDULED_PER_WORKSPACE) {
         throw new UserFacingError(
-          `This workspace already has ${pending.length} scheduled messages waiting (limit ${MAX_PENDING_SCHEDULED_PER_WORKSPACE}). Use a broadcast to a contact list for bulk sends.`
+          st(
+            "This workspace already has {count} scheduled messages waiting (limit {limit}). Use a broadcast to a contact list for bulk sends.",
+            { count: pending.length, limit: MAX_PENDING_SCHEDULED_PER_WORKSPACE }
+          )
         )
       }
       if (pending.some((p) => p.toJid === data.toJid)) {

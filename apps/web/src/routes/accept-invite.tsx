@@ -18,6 +18,8 @@ import {
   acceptInvitation,
 } from "@/features/team/hooks/use-team"
 import { DetailCardSkeleton } from "@/components/skeletons"
+import { useT } from "@/lib/i18n"
+import { roleLabel } from "@/lib/i18n/labels"
 
 export const Route = createFileRoute("/accept-invite")({
   component: AcceptInvitePage,
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/accept-invite")({
 function AcceptInvitePage() {
   const { id } = Route.useSearch()
   const navigate = useNavigate()
+  const t = useT()
   const [accepted, setAccepted] = useState(false)
 
   const inviteQuery = useQuery({
@@ -53,16 +56,16 @@ function AcceptInvitePage() {
       }),
     onSuccess: () => {
       setAccepted(true)
-      toast.success("You're in!")
+      toast.success(t("You're in!"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't accept this invitation."),
+      toast.error(t(err?.message ?? "Couldn't accept this invitation.")),
   })
 
   useEffect(() => {
     if (accepted) {
-      const t = setTimeout(() => navigate({ to: "/inbox" }), 1200)
-      return () => clearTimeout(t)
+      const timer = setTimeout(() => navigate({ to: "/inbox" }), 1200)
+      return () => clearTimeout(timer)
     }
   }, [accepted, navigate])
 
@@ -74,9 +77,9 @@ function AcceptInvitePage() {
             <EmptyMedia variant="icon">
               <MailCheckIcon />
             </EmptyMedia>
-            <EmptyTitle>Invalid invitation link</EmptyTitle>
+            <EmptyTitle>{t("Invalid invitation link")}</EmptyTitle>
             <EmptyDescription>
-              This link is missing its invitation id.
+              {t("This link is missing its invitation id.")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -103,11 +106,11 @@ function AcceptInvitePage() {
             </EmptyMedia>
             <EmptyTitle>
               {invite
-                ? "This invitation is no longer valid"
-                : "Invitation not found"}
+                ? t("This invitation is no longer valid")
+                : t("Invitation not found")}
             </EmptyTitle>
             <EmptyDescription>
-              Ask whoever invited you to send a new one.
+              {t("Ask whoever invited you to send a new one.")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -126,31 +129,39 @@ function AcceptInvitePage() {
           <EmptyMedia variant="icon">
             <MessageCircleIcon />
           </EmptyMedia>
-          <EmptyTitle>Join {invite.organizationName}</EmptyTitle>
+          <EmptyTitle>
+            {t("Join {organizationName}", {
+              organizationName: invite.organizationName,
+            })}
+          </EmptyTitle>
           <EmptyDescription>
-            {invite.email} was invited as{" "}
-            <strong>{invite.role ?? "Viewer"}</strong>.
+            {t("{email} was invited as", { email: invite.email })}{" "}
+            <strong>{roleLabel(invite.role ?? "Viewer", t)}</strong>.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           {accepted ? (
-            <p className="text-sm text-muted-foreground">Redirecting you in…</p>
+            <p className="text-sm text-muted-foreground">
+              {t("Redirecting you in…")}
+            </p>
           ) : !user ? (
             <div className="flex gap-2">
               <Button render={<Link to="/login" search={{ inviteId: id }} />} nativeButton={false}>
-                Log in
+                {t("Log in")}
               </Button>
               <Button
                 variant="outline"
                 render={<Link to="/signup" search={{ inviteId: id }} />}
               >
-                Create account
+                {t("Create account")}
               </Button>
             </div>
           ) : emailMismatch ? (
             <p className="text-sm text-muted-foreground">
-              You&rsquo;re signed in as {user.email}, but this invite was sent
-              to {invite.email}. Log out and use the right account to accept it.
+              {t(
+                "You're signed in as {userEmail}, but this invite was sent to {inviteEmail}. Log out and use the right account to accept it.",
+                { userEmail: user.email, inviteEmail: invite.email }
+              )}
             </p>
           ) : (
             <Button
@@ -158,8 +169,10 @@ function AcceptInvitePage() {
               onClick={() => acceptMutation.mutate()}
             >
               {acceptMutation.isPending
-                ? "Joining…"
-                : `Accept and join ${invite.organizationName}`}
+                ? t("Joining…")
+                : t("Accept and join {organizationName}", {
+                    organizationName: invite.organizationName,
+                  })}
             </Button>
           )}
         </EmptyContent>

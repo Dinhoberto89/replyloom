@@ -23,6 +23,8 @@ import {
 } from "lucide-react"
 import { searchContacts } from "@/features/contacts/hooks/use-contacts"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useI18n, useT } from "@/lib/i18n"
+import type { TranslateFn } from "@/lib/i18n"
 import {
   addContactsToList,
   getContactListMembers,
@@ -56,6 +58,7 @@ export function ListDetailSheet({
 }
 
 function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: ContactList }) {
+  const { t, locale } = useI18n()
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState("")
   const queryClient = useQueryClient()
@@ -100,35 +103,42 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
       invalidate()
       if (res.skipped > 0) {
         toast.warning(
-          `Added ${res.added}. Skipped ${res.skipped} -- no existing conversation (workspace only allows contacts you've chatted with).`
+          t("Added {added}. Skipped {skipped} -- no existing conversation (workspace only allows contacts you've chatted with).", {
+            added: res.added,
+            skipped: res.skipped,
+          })
         )
       } else {
-        toast.success("Contact added")
+        toast.success(t("Contact added"))
       }
       setSearch("")
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't add contacts."),
+    onError: (err: any) => toast.error(t(err?.message ?? "Couldn't add contacts.")),
   })
   const removeMutation = useMutation({
     mutationFn: removeContactFromList,
     onSuccess: invalidate,
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't remove the contact."),
+    onError: (err: any) => toast.error(t(err?.message ?? "Couldn't remove the contact.")),
   })
   const reassignMutation = useMutation({
     mutationFn: reassignContactOwnership,
     onSuccess: () => {
       invalidate()
-      toast.success("Ownership moved to this list")
+      toast.success(t("Ownership moved to this list"))
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't reassign the contact."),
+    onError: (err: any) => toast.error(t(err?.message ?? "Couldn't reassign the contact.")),
   })
   const materializeMutation = useMutation({
     mutationFn: materializeSmartList,
     onSuccess: (res) => {
       invalidate()
-      toast.success(`Refreshed -- ${res.matched} contact${res.matched === 1 ? "" : "s"} matched`)
+      toast.success(
+        res.matched === 1
+          ? t("Refreshed -- {count} contact matched", { count: res.matched })
+          : t("Refreshed -- {count} contacts matched", { count: res.matched })
+      )
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't refresh this list."),
+    onError: (err: any) => toast.error(t(err?.message ?? "Couldn't refresh this list.")),
   })
 
   // Which search hits are already members -- asked for just those ids.
@@ -166,17 +176,22 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
         <SheetTitle className="flex items-center gap-2">
           {list.name}
           <Badge variant="outline" className="capitalize">
-            {list.kind}
+            {list.kind === "smart" ? t("Smart") : t("Static")}
           </Badge>
-          {archived && <Badge variant="secondary">Archived</Badge>}
+          {archived && <Badge variant="secondary">{t("Archived")}</Badge>}
         </SheetTitle>
         <SheetDescription>
-          {approvedCount} approved · {disabledCount} disabled by another list
+          {t("{approved} approved · {disabled} disabled by another list", {
+            approved: approvedCount,
+            disabled: disabledCount,
+          })}
         </SheetDescription>
         {!usable && list.usableAfter && !archived && (
           <p className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-500">
             <ClockIcon className="size-3.5" />
-            Aging -- usable for broadcasts after {new Date(list.usableAfter).toLocaleString()}
+            {t("Aging -- usable for broadcasts after {date}", {
+              date: new Date(list.usableAfter).toLocaleString(locale),
+            })}
           </p>
         )}
       </SheetHeader>
@@ -188,7 +203,7 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Add a contact by name or phone..."
+              placeholder={t("Add a contact by name or phone...")}
               className="h-9 ps-8"
             />
             {searchResults.length > 0 && (
@@ -206,10 +221,10 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
                     }
                   >
                     <span>
-                      {c.name ?? "Unknown"}
+                      {c.name ?? t("Unknown")}
                       <span className="ms-2 text-xs text-muted-foreground">{c.phoneNumber}</span>
                     </span>
-                    <span className="text-xs font-medium text-primary">Add</span>
+                    <span className="text-xs font-medium text-primary">{t("Add")}</span>
                   </button>
                 ))}
               </div>
@@ -220,13 +235,15 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
         {list.kind === "smart" && !archived && (
           <div className="flex items-center justify-between gap-3 rounded-md border p-3 text-xs">
             <span className="text-muted-foreground">
-              Rule: <span className="font-medium text-foreground">
+              {t("Rule:")} <span className="font-medium text-foreground">
                 {isGroupRule
-                  ? `member of "${ruleGroup?.name ?? ruleGroup?.jid.split("@")[0] ?? "WhatsApp group"}"`
-                  : describeRule(list.rule)}
+                  ? t('member of "{name}"', {
+                      name: ruleGroup?.name ?? ruleGroup?.jid.split("@")[0] ?? t("WhatsApp group"),
+                    })
+                  : describeRule(list.rule, t)}
               </span>
               {list.lastMaterializedAt && (
-                <> · last refreshed {new Date(list.lastMaterializedAt).toLocaleString()}</>
+                <> · {t("last refreshed {date}", { date: new Date(list.lastMaterializedAt).toLocaleString(locale) })}</>
               )}
             </span>
             <Button
@@ -237,7 +254,7 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
               disabled={materializeMutation.isPending}
             >
               <RefreshCwIcon className={materializeMutation.isPending ? "animate-spin" : ""} />
-              Refresh
+              {t("Refresh")}
             </Button>
           </div>
         )}
@@ -245,15 +262,15 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
         <Tabs defaultValue="approved" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <TabsList>
-              <TabsTrigger value="approved">Approved ({approvedCount})</TabsTrigger>
-              <TabsTrigger value="disabled">Disabled ({disabledCount})</TabsTrigger>
+              <TabsTrigger value="approved">{t("Approved ({count})", { count: approvedCount })}</TabsTrigger>
+              <TabsTrigger value="disabled">{t("Disabled ({count})", { count: disabledCount })}</TabsTrigger>
             </TabsList>
             <div className="relative">
               <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                placeholder="Filter..."
+                placeholder={t("Filter...")}
                 className="h-8 w-36 ps-8"
               />
             </div>
@@ -262,7 +279,7 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
           <TabsContent value="approved">
             <MemberList
               loading={isLoading}
-              empty="No approved contacts yet."
+              empty={t("No approved contacts yet.")}
               rows={approved}
               render={(m) =>
                 !archived && (
@@ -270,7 +287,7 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
                     variant="ghost"
                     size="icon"
                     className="size-7 text-muted-foreground"
-                    aria-label="Remove from list"
+                    aria-label={t("Remove from list")}
                     disabled={removeMutation.isPending}
                     onClick={() =>
                       removeMutation.mutate({
@@ -293,12 +310,11 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
           </TabsContent>
           <TabsContent value="disabled">
             <p className="mb-2 text-xs text-muted-foreground">
-              These contacts already belong to another list, so they won&rsquo;t receive broadcasts
-              from this one.
+              {t("These contacts already belong to another list, so they won't receive broadcasts from this one.")}
             </p>
             <MemberList
               loading={isLoading}
-              empty="No conflicts with other lists."
+              empty={t("No conflicts with other lists.")}
               rows={disabled}
               render={(m) =>
                 !archived && (
@@ -313,7 +329,7 @@ function ListDetailBody({ workspaceId, list }: { workspaceId: string; list: Cont
                     }
                   >
                     <ArrowRightLeftIcon className="size-3.5" />
-                    Use this list
+                    {t("Use this list")}
                   </Button>
                 )
               }
@@ -345,7 +361,8 @@ function MemberList({
   empty: string
   render: (m: Member) => React.ReactNode
 }) {
-  if (loading) return <p className="py-6 text-center text-sm text-muted-foreground">Loading members...</p>
+  const t = useT()
+  if (loading) return <p className="py-6 text-center text-sm text-muted-foreground">{t("Loading members...")}</p>
   if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{empty}</p>
   return (
     <ul className="divide-y rounded-md border">
@@ -353,10 +370,10 @@ function MemberList({
         <li key={m.memberId} className="flex items-center justify-between gap-3 px-3 py-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 truncate text-sm font-medium">
-              {m.name ?? "Unknown"}
+              {m.name ?? t("Unknown")}
               {m.doNotBroadcast && (
                 <Badge variant="destructive" className="px-1 py-0 text-[10px]">
-                  Suppressed
+                  {t("Suppressed")}
                 </Badge>
               )}
             </div>
@@ -371,14 +388,14 @@ function MemberList({
   )
 }
 
-function describeRule(rule: ContactList["rule"]) {
-  if (!rule) return "none"
+function describeRule(rule: ContactList["rule"], t: TranslateFn) {
+  if (!rule) return t("none")
   const labels: Record<string, string> = {
-    tag: "has tag",
-    lifecycleStage: "stage is",
-    organizationName: "organization contains",
-    lastContactedAt: rule.op === "after" ? "last contacted after" : "last contacted before",
-    customField: `${rule.key ?? "custom field"} ${rule.op === "equals" ? "equals" : "contains"}`,
+    tag: t("has tag"),
+    lifecycleStage: t("stage is"),
+    organizationName: t("organization contains"),
+    lastContactedAt: rule.op === "after" ? t("last contacted after") : t("last contacted before"),
+    customField: `${rule.key ?? t("custom field")} ${rule.op === "equals" ? t("equals") : t("contains")}`,
   }
   return `${labels[rule.field] ?? rule.field} "${rule.value}"`
 }

@@ -23,6 +23,7 @@ import {
   getAgentEscalations,
   resolveAgentEscalation,
 } from "@/features/agent/hooks/use-agent"
+import { useI18n } from "@/lib/i18n"
 
 export function AgentEscalationsPanel({
   workspaceId,
@@ -31,6 +32,7 @@ export function AgentEscalationsPanel({
   workspaceId: string
   onChanged?: () => void
 }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
 
   const escQuery = useQuery({
@@ -42,7 +44,7 @@ export function AgentEscalationsPanel({
   const resolveMutation = useMutation({
     mutationFn: (id: string) => resolveAgentEscalation({ data: { id } }),
     onSuccess: () => {
-      toast.success("Escalation marked resolved")
+      toast.success(t("Escalation marked resolved"))
       queryClient.invalidateQueries({
         queryKey: ["agent-escalations", workspaceId],
       })
@@ -58,14 +60,13 @@ export function AgentEscalationsPanel({
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <UserRoundCheckIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Human hand-offs</h2>
+          <h2 className="text-lg font-semibold">{t("Human hand-offs")}</h2>
           {pending.length > 0 && (
-            <Badge>{pending.length} waiting</Badge>
+            <Badge>{pending.length} {t("waiting")}</Badge>
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          Every time the agent can&rsquo;t answer confidently, it flags the
-          conversation here so a person follows up.
+          {t("Every time the agent can't answer confidently, it flags the conversation here so a person follows up.")}
         </p>
       </div>
 
@@ -75,9 +76,9 @@ export function AgentEscalationsPanel({
             <EmptyMedia variant="icon">
               <UserRoundCheckIcon />
             </EmptyMedia>
-            <EmptyTitle>No escalations yet</EmptyTitle>
+            <EmptyTitle>{t("No escalations yet")}</EmptyTitle>
             <EmptyDescription>
-              When the agent can&rsquo;t answer, it&rsquo;ll show up here.
+              {t("When the agent can't answer, it'll show up here.")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -85,8 +86,8 @@ export function AgentEscalationsPanel({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Reason</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("Reason")}</TableHead>
+              <TableHead>{t("Status")}</TableHead>
               <TableHead className="text-right">{""}</TableHead>
             </TableRow>
           </TableHeader>
@@ -106,7 +107,7 @@ export function AgentEscalationsPanel({
                     variant={e.status === "pending" ? "secondary" : "outline"}
                     className="capitalize"
                   >
-                    {e.status}
+                    {t(e.status)}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
@@ -120,7 +121,7 @@ export function AgentEscalationsPanel({
                       {resolveMutation.isPending && (
                         <Loader2Icon className="animate-spin" />
                       )}
-                      Mark resolved
+                      {t("Mark resolved")}
                     </Button>
                   ) : null}
                 </TableCell>

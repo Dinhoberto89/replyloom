@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { serverChatModify } from "@/lib/wa-server"
 import { patchConversationById } from "../lib/conversation-cache"
+import { useI18n } from "@/lib/i18n"
 
 /**
  * Archive/mute a chat. Both are WhatsApp-native chat state (synced back to
@@ -11,6 +12,7 @@ import { patchConversationById } from "../lib/conversation-cache"
  * and reconcile once the mutation settles.
  */
 export function useChatModify(workspaceId: string) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   function patch(id: string, fields: Record<string, unknown>) {
     patchConversationById(queryClient, workspaceId, id, fields)
@@ -32,10 +34,10 @@ export function useChatModify(workspaceId: string) {
       }),
     onMutate: (vars) => patch(vars.conversationId, { archived: vars.archived }),
     onSuccess: (_res, vars) =>
-      toast.success(vars.archived ? "Conversation archived" : "Conversation unarchived"),
+      toast.success(vars.archived ? t("Conversation archived") : t("Conversation unarchived")),
     onError: (_err, vars) => {
       patch(vars.conversationId, { archived: !vars.archived })
-      toast.error("Couldn't update the chat. Please try again.")
+      toast.error(t("Couldn't update the chat. Please try again."))
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations", workspaceId] })
@@ -60,10 +62,10 @@ export function useChatModify(workspaceId: string) {
       }),
     onMutate: (vars) => patch(vars.conversationId, { muted: vars.muted }),
     onSuccess: (_res, vars) =>
-      toast.success(vars.muted ? "Conversation muted for 8 hours" : "Conversation unmuted"),
+      toast.success(vars.muted ? t("Conversation muted for 8 hours") : t("Conversation unmuted")),
     onError: (_err, vars) => {
       patch(vars.conversationId, { muted: !vars.muted })
-      toast.error("Couldn't update notifications. Please try again.")
+      toast.error(t("Couldn't update notifications. Please try again."))
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations", workspaceId] })

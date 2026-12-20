@@ -4,6 +4,7 @@ import { Panel } from "@workspace/ui/components/panel"
 import { Switch } from "@workspace/ui/components/switch"
 import { BellIcon, Volume2Icon, MailIcon } from "lucide-react"
 import { toast } from "sonner"
+import { useT } from "@/lib/i18n"
 
 export interface NotificationPrefs {
   desktopEnabled: boolean
@@ -48,6 +49,7 @@ export function NotificationSettings({
   const [permission, setPermission] = useState<
     NotificationPermission | "unsupported"
   >("default")
+  const t = useT()
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof Notification === "undefined") {
@@ -63,12 +65,14 @@ export function NotificationSettings({
       return
     }
     if (typeof Notification === "undefined") {
-      toast.error("Your browser doesn't support desktop notifications.")
+      toast.error(t("Your browser doesn't support desktop notifications."))
       return
     }
     if (Notification.permission === "denied") {
       toast.error(
-        "Notifications are blocked for this site. Allow them in your browser's site settings first."
+        t(
+          "Notifications are blocked for this site. Allow them in your browser's site settings first."
+        )
       )
       return
     }
@@ -79,13 +83,15 @@ export function NotificationSettings({
     setPermission(result)
     if (result !== "granted") {
       toast.error(
-        "Desktop notifications need permission from your browser to turn on."
+        t(
+          "Desktop notifications need permission from your browser to turn on."
+        )
       )
       return
     }
     onChange({ desktopEnabled: true })
-    new Notification("Desktop notifications on", {
-      body: "You'll be alerted here when new WhatsApp messages come in.",
+    new Notification(t("Desktop notifications on"), {
+      body: t("You'll be alerted here when new WhatsApp messages come in."),
     })
   }
 
@@ -93,11 +99,15 @@ export function NotificationSettings({
     <Panel className="divide-y divide-border">
       <Row
         icon={<BellIcon className="size-4" />}
-        title="Desktop notifications"
+        title={t("Desktop notifications")}
         description={
           permission === "denied"
-            ? "Blocked by your browser — allow notifications for this site to turn it on."
-            : "Get a system notification when a new message arrives while you're away from this tab."
+            ? t(
+                "Blocked by your browser — allow notifications for this site to turn it on."
+              )
+            : t(
+                "Get a system notification when a new message arrives while you're away from this tab."
+              )
         }
         right={
           <Switch
@@ -109,8 +119,10 @@ export function NotificationSettings({
       />
       <Row
         icon={<Volume2Icon className="size-4" />}
-        title="Message sound"
-        description="Play a short chime whenever a new message comes into the inbox."
+        title={t("Message sound")}
+        description={t(
+          "Play a short chime whenever a new message comes into the inbox."
+        )}
         right={
           <Switch
             checked={prefs.soundEnabled}
@@ -122,13 +134,15 @@ export function NotificationSettings({
         icon={<MailIcon className="size-4" />}
         title={
           <span className="inline-flex items-center gap-2">
-            Email digest
+            {t("Email digest")}
             <Badge variant="outline" className="text-[10px]">
-              Coming soon
+              {t("Coming soon")}
             </Badge>
           </span>
         }
-        description="A daily summary of unread conversations, sent to your email."
+        description={t(
+          "A daily summary of unread conversations, sent to your email."
+        )}
         right={<Switch checked={false} disabled />}
       />
     </Panel>

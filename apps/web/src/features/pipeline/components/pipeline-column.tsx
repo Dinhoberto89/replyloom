@@ -3,6 +3,8 @@ import { cn } from "@workspace/ui/lib/utils"
 import { LoadMoreButton } from "@/components/load-more-button"
 import { DealCard  } from "./deal-card"
 import type {Deal} from "./deal-card";
+import { useI18n } from "@/lib/i18n"
+import { pipelineStageLabel } from "@/lib/i18n/labels"
 
 export interface Stage {
   id: string
@@ -15,11 +17,11 @@ export interface Stage {
   nextCursor?: string | null
 }
 
-function formatTotal(stage: Stage, deals: Deal[]) {
+function formatTotal(stage: Stage, deals: Deal[], locale: string) {
   const total = stage.valueCents ?? deals.reduce((sum, d) => sum + d.valueCents, 0)
   if (total === 0) return null
-  const currency = deals[0]?.currency ?? "INR"
-  return new Intl.NumberFormat(undefined, {
+  const currency = deals[0]?.currency ?? "BRL"
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -47,11 +49,12 @@ export function PipelineColumn({
   onDelete: (deal: Deal) => void
   onMoveToStage: (deal: Deal, stageId: string) => void
 }) {
+  const { t, locale } = useI18n()
   const { setNodeRef, isOver } = useDroppable({
     id: stage.id,
     data: { stageId: stage.id },
   })
-  const total = formatTotal(stage, deals)
+  const total = formatTotal(stage, deals, locale)
 
   return (
     <div className="flex w-72 shrink-0 flex-col rounded-lg bg-muted/40">
@@ -61,7 +64,9 @@ export function PipelineColumn({
             className="size-2 rounded-full"
             style={{ backgroundColor: stage.color }}
           />
-          <span className="text-sm font-medium">{stage.name}</span>
+          <span className="text-sm font-medium">
+            {pipelineStageLabel(stage.name, t)}
+          </span>
           <span className="text-xs text-muted-foreground">{stage.dealCount ?? deals.length}</span>
         </div>
         {total && (
@@ -96,7 +101,7 @@ export function PipelineColumn({
         )}
         {deals.length === 0 && (
           <div className="flex flex-1 items-center justify-center rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">
-            Drop a deal here
+            {t("Drop a deal here")}
           </div>
         )}
       </div>

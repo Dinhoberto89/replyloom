@@ -37,8 +37,10 @@ import {
 import { toast } from "sonner"
 import { Panel } from "@workspace/ui/components/panel"
 import { PipelineBoardSkeleton } from "@/components/skeletons"
+import { useI18n } from "@/lib/i18n"
 
 export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const queryKey = ["pipeline", workspaceId]
   const [activeDeal, setActiveDeal] = useState<Deal | null>(null)
@@ -62,7 +64,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       createDeal({ data: { workspaceId, ...vars } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      toast.success("Deal created")
+      toast.success(t("Deal created"))
     },
   })
 
@@ -71,7 +73,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       updateDeal({ data: { workspaceId, ...vars, dealId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      toast.success("Deal updated")
+      toast.success(t("Deal updated"))
     },
   })
 
@@ -79,7 +81,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
     mutationFn: (dealId: string) => deleteDeal({ data: { dealId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      toast.success("Deal deleted")
+      toast.success(t("Deal deleted"))
     },
   })
 
@@ -108,7 +110,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
     onError: (_err, _vars, context) => {
       if (context?.previous)
         queryClient.setQueryData(queryKey, context.previous)
-      toast.error("Couldn't move the deal. Please try again.")
+      toast.error(t("Couldn't move the deal. Please try again."))
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   })
@@ -139,9 +141,9 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       <div className="flex flex-1 flex-col gap-4 overflow-hidden">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold">Pipeline</h2>
+            <h2 className="text-lg font-semibold">{t("Pipeline")}</h2>
             <p className="text-sm text-muted-foreground">
-              Drag deals between stages as they progress.
+              {t("Drag deals between stages as they progress.")}
             </p>
           </div>
         </div>
@@ -181,7 +183,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
           : old
       )
     } catch (err: any) {
-      toast.error(err?.message ?? "Couldn't load more deals.")
+      toast.error(err?.message ?? t("Couldn't load more deals."))
     } finally {
       setLoadingStageId(null)
     }
@@ -191,9 +193,9 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
     <div className="flex flex-1 flex-col gap-4 overflow-hidden">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Pipeline</h2>
+          <h2 className="text-lg font-semibold">{t("Pipeline")}</h2>
           <p className="text-sm text-muted-foreground">
-            Drag deals between stages as they progress.
+            {t("Drag deals between stages as they progress.")}
           </p>
         </div>
         <CreateDealDialog
@@ -216,14 +218,13 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this deal?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Delete this deal?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              &ldquo;{deleteTarget?.title}&rdquo; will be permanently removed
-              from the pipeline. This can&rsquo;t be undone.
+              {t("“{title}” will be permanently removed from the pipeline. This can't be undone.", { title: deleteTarget?.title ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (deleteTarget)
@@ -232,7 +233,7 @@ export function PipelineBoard({ workspaceId }: { workspaceId: string }) {
               }}
               disabled={deleteMutation.isPending}
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

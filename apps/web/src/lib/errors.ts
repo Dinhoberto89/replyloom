@@ -1,5 +1,6 @@
 import { isAPIError } from "better-auth/api"
 import { getMembershipCached, getSessionCached } from "./session-cache"
+import { st } from "./i18n/server"
 
 const DEFAULT_FALLBACK = "Something went wrong. Please try again."
 
@@ -44,10 +45,10 @@ export function toSafeError(
   fallback: string = DEFAULT_FALLBACK
 ): Error {
   if (err instanceof UserFacingError || isAPIError(err)) {
-    return new Error(err.message)
+    return new Error(st(err.message))
   }
   console.error(err)
-  return new Error(fallback)
+  return new Error(st(fallback))
 }
 
 /**

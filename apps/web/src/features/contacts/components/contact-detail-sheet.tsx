@@ -40,6 +40,8 @@ import {
 } from "../hooks/use-contacts"
 import { useBlockContact } from "../hooks/use-block-contact"
 import { shownOf, totalOf } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
+import { lifecycleStageLabel } from "@/lib/i18n/labels"
 
 export interface ContactSummary {
   id: string
@@ -64,6 +66,7 @@ export function ContactDetailSheet({
   workspaceId: string
   onOpenChange: (open: boolean) => void
 }) {
+  const { t, locale } = useI18n()
   const queryClient = useQueryClient()
   const [name, setName] = useState("")
   const [noteText, setNoteText] = useState("")
@@ -98,7 +101,7 @@ export function ContactDetailSheet({
       updateContact({ data: { workspaceId, contactId: contact!.id, name: value } }),
     onSuccess: () => {
       invalidateContacts()
-      toast.success("Contact updated")
+      toast.success(t("Contact updated"))
     },
   })
 
@@ -141,10 +144,10 @@ export function ContactDetailSheet({
         <SheetHeader>
           <div className="flex items-center justify-between gap-2">
             <SheetTitle className="truncate">
-              {contact.name ?? "Unknown contact"}
+              {contact.name ?? t("Unknown contact")}
               {contact.blocked && (
                 <Badge variant="destructive" className="ml-2 text-[10px] px-1 py-0">
-                  Blocked
+                  {t("Blocked")}
                 </Badge>
               )}
             </SheetTitle>
@@ -152,7 +155,9 @@ export function ContactDetailSheet({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={contact.blocked ? "Unblock contact" : "Block contact"}
+                aria-label={
+                  contact.blocked ? t("Unblock contact") : t("Block contact")
+                }
                 onClick={() =>
                   blockMutation.mutate({
                     contactId: contact.id,
@@ -167,7 +172,7 @@ export function ContactDetailSheet({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={isPinned ? "Unpin contact" : "Pin contact"}
+                aria-label={isPinned ? t("Unpin contact") : t("Pin contact")}
                 onClick={() => pinMutation.mutate(!isPinned)}
               >
                 {isPinned ? <PinOffIcon /> : <PinIcon />}
@@ -181,7 +186,7 @@ export function ContactDetailSheet({
 
         <div className="flex flex-col gap-5 px-6 py-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="contact-name">Name</Label>
+            <Label htmlFor="contact-name">{t("Name")}</Label>
             <div className="flex gap-2">
               <Input
                 id="contact-name"
@@ -197,13 +202,13 @@ export function ContactDetailSheet({
                 }
                 onClick={() => saveNameMutation.mutate(name.trim())}
               >
-                Save
+                {t("Save")}
               </Button>
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Lifecycle stage</Label>
+            <Label>{t("Lifecycle stage")}</Label>
             <Select
               value={contact.lifecycleStage}
               onValueChange={(v) => v && stageMutation.mutate(v)}
@@ -211,16 +216,14 @@ export function ContactDetailSheet({
               <SelectTrigger>
                 <SelectValue>
                   {(v) =>
-                    typeof v === "string" && v
-                      ? v.charAt(0).toUpperCase() + v.slice(1)
-                      : ""
+                    typeof v === "string" && v ? lifecycleStageLabel(v, t) : ""
                   }
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {STAGES.map((s) => (
                   <SelectItem key={s} value={s} className="capitalize">
-                    {s}
+                    {lifecycleStageLabel(s, t)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -229,11 +232,11 @@ export function ContactDetailSheet({
 
           {tagsQuery.data && tagsQuery.data.length > 0 && (
             <div className="flex flex-col gap-2">
-              <Label>Tags</Label>
+              <Label>{t("Tags")}</Label>
               <div className="flex flex-wrap gap-1">
-                {tagsQuery.data.map((t) => (
-                  <Badge key={t.tagId} variant="outline">
-                    {t.tagName}
+                {tagsQuery.data.map((tag) => (
+                  <Badge key={tag.tagId} variant="outline">
+                    {tag.tagName}
                   </Badge>
                 ))}
               </div>
@@ -254,7 +257,7 @@ export function ContactDetailSheet({
               }
             >
               <MessageSquareIcon />
-              Open conversation
+              {t("Open conversation")}
             </Button>
           )}
 
@@ -262,13 +265,13 @@ export function ContactDetailSheet({
 
           <div className="flex flex-col gap-2">
             <Label className="flex items-center gap-1.5">
-              <StickyNoteIcon className="size-3.5" /> Notes
+              <StickyNoteIcon className="size-3.5" /> {t("Notes")}
             </Label>
             <div className="flex flex-col gap-2">
               <Textarea
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
-                placeholder="Add a note about this contact…"
+                placeholder={t("Add a note about this contact…")}
                 className="min-h-16"
               />
               <Button
@@ -277,12 +280,12 @@ export function ContactDetailSheet({
                 disabled={!noteText.trim() || addNoteMutation.isPending}
                 onClick={() => addNoteMutation.mutate(noteText.trim())}
               >
-                Add note
+                {t("Add note")}
               </Button>
             </div>
             <div className="flex flex-col gap-2">
               {noteItems.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No notes yet.</p>
+                <p className="text-xs text-muted-foreground">{t("No notes yet.")}</p>
               ) : (
                 noteItems.map((n) => (
                   <div
@@ -291,7 +294,7 @@ export function ContactDetailSheet({
                   >
                     <p className="break-words whitespace-pre-wrap">{n.body}</p>
                     <p className="mt-1 text-[10px] text-muted-foreground">
-                      {new Date(n.createdAt).toLocaleString()}
+                      {new Date(n.createdAt).toLocaleString(locale)}
                     </p>
                   </div>
                 ))
@@ -302,7 +305,7 @@ export function ContactDetailSheet({
                 total={totalOf(notesQuery.data)}
                 loading={notesQuery.isFetchingNextPage}
                 onLoadMore={() => notesQuery.fetchNextPage()}
-                label="Older notes"
+                label={t("Older notes")}
               />
             </div>
           </div>

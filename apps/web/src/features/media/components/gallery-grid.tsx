@@ -30,6 +30,7 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { waApi } from "@/lib/wa-api"
 import type { MediaAssetType } from "../hooks/use-media-assets"
+import { useI18n } from "@/lib/i18n"
 
 export interface MediaAssetRow {
   id: string
@@ -57,6 +58,7 @@ export function GalleryGrid({
   onDelete: (asset: MediaAssetRow) => void
   onPick?: (asset: MediaAssetRow) => void
 }) {
+  const { t } = useI18n()
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -90,10 +92,9 @@ export function GalleryGrid({
           <EmptyMedia variant="icon">
             <ImageIcon />
           </EmptyMedia>
-          <EmptyTitle>No media uploaded yet</EmptyTitle>
+          <EmptyTitle>{t("No media uploaded yet")}</EmptyTitle>
           <EmptyDescription>
-            Upload images, videos, audio, or documents to reuse across templates
-            and broadcasts.
+            {t("Upload images, videos, audio, or documents to reuse across templates and broadcasts.")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -158,16 +159,15 @@ export function GalleryGrid({
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete this asset?</AlertDialogTitle>
+                        <AlertDialogTitle>{t("Delete this asset?")}</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Removes it from the gallery. Templates already using it
-                          keep working off the existing copy.
+                          {t("Removes it from the gallery. Templates already using it keep working off the existing copy.")}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                         <AlertDialogAction onClick={() => onDelete(a)}>
-                          Delete
+                          {t("Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -210,19 +210,20 @@ function Lightbox({
   onPrev: () => void
   onNext: () => void
 }) {
+  const { t } = useI18n()
   const src = waApi.mediaUrl(asset.mediaKey)
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={asset.fileName ?? "Media preview"}
+      aria-label={asset.fileName ?? t("Media preview")}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6"
       onClick={onClose}
     >
       <button
         ref={closeRef}
         type="button"
-        aria-label="Close"
+        aria-label={t("Close")}
         className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
         onClick={onClose}
       >
@@ -232,7 +233,7 @@ function Lightbox({
         <>
           <button
             type="button"
-            aria-label="Previous"
+            aria-label={t("Previous")}
             className="absolute left-4 flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
             onClick={(e) => {
               e.stopPropagation()
@@ -243,7 +244,7 @@ function Lightbox({
           </button>
           <button
             type="button"
-            aria-label="Next"
+            aria-label={t("Next")}
             className="absolute right-16 flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
             onClick={(e) => {
               e.stopPropagation()

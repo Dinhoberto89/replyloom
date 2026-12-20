@@ -13,6 +13,7 @@ import { useDesktopNotifications } from "@/hooks/use-desktop-notifications"
 import { RealtimeProvider } from "@/features/realtime/components/realtime-provider"
 import { PageSkeleton } from "@/components/skeletons"
 import { SetupChecklist } from "@/features/onboarding/components/setup-checklist"
+import { useT } from "@/lib/i18n"
 
 // Pathless layout: every route under routes/_app/* shares this sidebar
 // shell. Per-page title comes from that route's `staticData.title` so the
@@ -38,14 +39,16 @@ function AppLayout() {
     from: Route.id,
   })
   const matches = useMatches()
+  const t = useT()
   // staticData's real shape isn't guaranteed despite the cast just below.
   /* eslint-disable @typescript-eslint/no-unnecessary-condition */
-  const title =
+  const rawTitle =
     [...matches]
       .reverse()
       .find((m) => (m.staticData as { title?: string } | undefined)?.title)
       ?.staticData?.title ?? "Replyloom"
   /* eslint-enable @typescript-eslint/no-unnecessary-condition */
+  const title = t(rawTitle)
 
   return (
     <RealtimeProvider workspaceId={workspaceId}>

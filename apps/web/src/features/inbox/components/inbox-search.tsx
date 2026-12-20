@@ -28,8 +28,10 @@ import type {SearchMatch} from "@/features/search/hooks/use-search";
 import { SearchIcon, TriangleAlertIcon } from "lucide-react"
 import { searchSchema  } from "@/lib/schemas"
 import type {SearchInput} from "@/lib/schemas";
+import { useI18n } from "@/lib/i18n"
 
 export function InboxSearch({ workspaceId }: { workspaceId: string }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [matches, setMatches] = useState<SearchMatch[]>([])
   const panelRef = useRef<HTMLDivElement>(null)
@@ -88,7 +90,7 @@ export function InboxSearch({ workspaceId }: { workspaceId: string }) {
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Search messages"
+        aria-label={t("Search messages")}
         onClick={() => (open ? handleClose() : setOpen(true))}
       >
         <SearchIcon className="size-4" />
@@ -109,7 +111,7 @@ export function InboxSearch({ workspaceId }: { workspaceId: string }) {
                   <FormItem className="flex-1">
                     <FormControl>
                       <Input
-                        placeholder="Search messages..."
+                        placeholder={t("Search messages...")}
                         className="h-8 border-0 bg-transparent shadow-none focus-visible:ring-0"
                         {...field}
                       />
@@ -129,11 +131,11 @@ export function InboxSearch({ workspaceId }: { workspaceId: string }) {
                   <EmptyMedia variant="icon">
                     <TriangleAlertIcon />
                   </EmptyMedia>
-                  <EmptyTitle>Search failed</EmptyTitle>
+                  <EmptyTitle>{t("Search failed")}</EmptyTitle>
                   <EmptyDescription>
                     {searchMutation.error instanceof Error
                       ? searchMutation.error.message
-                      : "Something went wrong while searching."}
+                      : t("Something went wrong while searching.")}
                   </EmptyDescription>
                 </EmptyHeader>
                 <Button
@@ -142,7 +144,7 @@ export function InboxSearch({ workspaceId }: { workspaceId: string }) {
                   className="mt-2"
                   onClick={() => searchMutation.mutate(form.getValues("query").trim())}
                 >
-                  Try again
+                  {t("Try again")}
                 </Button>
               </Empty>
             ) : matches.length === 0 ? (
@@ -152,12 +154,12 @@ export function InboxSearch({ workspaceId }: { workspaceId: string }) {
                     <SearchIcon />
                   </EmptyMedia>
                   <EmptyTitle>
-                    {form.getValues("query").trim() ? "No results" : "Search by meaning"}
+                    {form.getValues("query").trim() ? t("No results") : t("Search by meaning")}
                   </EmptyTitle>
                   <EmptyDescription>
                     {form.getValues("query").trim()
-                      ? "Try a different search term."
-                      : "Find conversations even without exact words."}
+                      ? t("Try a different search term.")
+                      : t("Find conversations even without exact words.")}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
@@ -173,7 +175,7 @@ export function InboxSearch({ workspaceId }: { workspaceId: string }) {
                   >
                     <div className="flex items-center justify-between">
                       <Badge variant="outline" className="text-[10px]">
-                        {Math.round(m.score * 100)}% match
+                        {t("{score}% match", { score: Math.round(m.score * 100) })}
                       </Badge>
                     </div>
                     <p className="line-clamp-2 text-muted-foreground">

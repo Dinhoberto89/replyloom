@@ -23,6 +23,7 @@ import {
   switchWorkspace,
 } from "@/features/workspaces/hooks/use-workspaces"
 import { CreateWorkspaceDialog } from "./create-workspace-dialog"
+import { useI18n } from "@/lib/i18n"
 
 function workspaceInitials(name: string): string {
   return name
@@ -34,6 +35,7 @@ function workspaceInitials(name: string): string {
 }
 
 export function WorkspaceSwitcher({ fallbackName }: { fallbackName: string }) {
+  const { t } = useI18n()
   const { isMobile } = useSidebar()
   const queryClient = useQueryClient()
   const [createOpen, setCreateOpen] = useState(false)
@@ -54,7 +56,7 @@ export function WorkspaceSwitcher({ fallbackName }: { fallbackName: string }) {
       window.location.href = "/inbox"
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't switch workspaces."),
+      toast.error(t(err?.message ?? "Couldn't switch workspaces.")),
   })
 
   const createMutation = useMutation({
@@ -62,11 +64,11 @@ export function WorkspaceSwitcher({ fallbackName }: { fallbackName: string }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-workspaces"] })
       setCreateOpen(false)
-      toast.success("Workspace created")
+      toast.success(t("Workspace created"))
       window.location.href = "/inbox"
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't create the workspace."),
+      toast.error(t(err?.message ?? "Couldn't create the workspace.")),
   })
 
   const active = workspaces?.find((w) => w.active)
@@ -101,7 +103,7 @@ export function WorkspaceSwitcher({ fallbackName }: { fallbackName: string }) {
             >
               <DropdownMenuGroup>
                 <DropdownMenuLabel className="text-xs text-muted-foreground">
-                  Your workspaces
+                  {t("Your workspaces")}
                 </DropdownMenuLabel>
                 {(workspaces ?? []).map((ws) => (
                   <DropdownMenuItem
@@ -121,7 +123,7 @@ export function WorkspaceSwitcher({ fallbackName }: { fallbackName: string }) {
               <DropdownMenuGroup>
                 <DropdownMenuItem onClick={() => setCreateOpen(true)}>
                   <PlusIcon />
-                  Create workspace
+                  {t("Create workspace")}
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>

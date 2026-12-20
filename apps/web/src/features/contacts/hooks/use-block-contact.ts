@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { setContactBlocked } from "@/features/contacts/hooks/use-contacts"
 import { serverBlockUser } from "@/lib/wa-server"
+import { useI18n } from "@/lib/i18n"
 
 /**
  * Blocking a contact needs to do two things: flip our own `blocked` flag
@@ -17,6 +18,7 @@ import { serverBlockUser } from "@/lib/wa-server"
  */
 export function useBlockContact(workspaceId: string) {
   const queryClient = useQueryClient()
+  const { t } = useI18n()
 
   return useMutation({
     mutationFn: async (vars: {
@@ -51,15 +53,15 @@ export function useBlockContact(workspaceId: string) {
         queryKey: ["conversations", workspaceId],
       })
       if (res.engineOk) {
-        toast.success(res.blocked ? "Contact blocked" : "Contact unblocked")
+        toast.success(res.blocked ? t("Contact blocked") : t("Contact unblocked"))
       } else {
         toast.warning(
           res.blocked
-            ? "Marked as blocked here, but WhatsApp couldn't confirm the block — check the session is connected."
-            : "Marked as unblocked here, but WhatsApp couldn't confirm the unblock — check the session is connected."
+            ? t("Marked as blocked here, but WhatsApp couldn't confirm the block — check the session is connected.")
+            : t("Marked as unblocked here, but WhatsApp couldn't confirm the unblock — check the session is connected.")
         )
       }
     },
-    onError: () => toast.error("Couldn't update block status."),
+    onError: () => toast.error(t("Couldn't update block status.")),
   })
 }

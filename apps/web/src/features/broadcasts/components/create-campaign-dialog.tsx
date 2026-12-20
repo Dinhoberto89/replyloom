@@ -41,6 +41,7 @@ import { getContactLists, getListEligibility } from "@/features/contact-lists/ho
 import { getTemplates } from "@/features/templates/hooks/use-templates"
 import { getSendingLimits } from "@/features/broadcasts/hooks/use-broadcasts"
 import { createCampaignSchema } from "@/lib/schemas"
+import { useI18n } from "@/lib/i18n"
 import { TYPE_TO_CONFIRM_THRESHOLD } from "../lib/confirm"
 import type { CreateCampaignInput, BroadcastCampaignInput } from "@/lib/schemas"
 
@@ -68,6 +69,7 @@ export function CreateCampaignDialog({
   initialContactListId?: string
   hideTrigger?: boolean
 }) {
+  const { t, locale } = useI18n()
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const open = openProp ?? uncontrolledOpen
   const setOpen = onOpenChangeProp ?? setUncontrolledOpen
@@ -155,10 +157,10 @@ export function CreateCampaignDialog({
       setMediaKey(undefined)
       return
     }
-    const t = templates.find((tpl) => tpl.id === id)
-    if (!t) return
-    form.setValue("messageText", t.body ?? "")
-    setMediaKey(t.mediaKey ?? undefined)
+    const template = templates.find((tpl) => tpl.id === id)
+    if (!template) return
+    form.setValue("messageText", template.body ?? "")
+    setMediaKey(template.mediaKey ?? undefined)
   }
 
   const minSendAt = toLocalInputValue(new Date(Date.now() + 60_000))
@@ -204,16 +206,16 @@ export function CreateCampaignDialog({
       {!hideTrigger && (
         <Button type="button" onClick={() => setOpen(true)}>
           <MegaphoneIcon />
-          New Broadcast
+          {t("New Broadcast")}
         </Button>
       )}
       <SheetContent side="right" className="sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>Create Broadcast</SheetTitle>
+          <SheetTitle>{t("Create Broadcast")}</SheetTitle>
           <SheetDescription>
-            Broadcasts target a contact list, not raw contacts -- recipients are
-            messaged one at a time with a randomized delay to keep the session
-            safe.
+            {t(
+              "Broadcasts target a contact list, not raw contacts -- recipients are messaged one at a time with a randomized delay to keep the session safe."
+            )}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -226,11 +228,11 @@ export function CreateCampaignDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Campaign name</FormLabel>
+                  <FormLabel>{t("Campaign name")}</FormLabel>
                   <FormControl>
                     <Input
                       id="campaign-name"
-                      placeholder="e.g. September promo"
+                      placeholder={t("e.g. September promo")}
                       {...field}
                     />
                   </FormControl>
@@ -244,7 +246,7 @@ export function CreateCampaignDialog({
               name="waSessionId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>WhatsApp session</FormLabel>
+                  <FormLabel>{t("WhatsApp session")}</FormLabel>
                   <Select
                     value={field.value}
                     onValueChange={(value) => field.onChange(value ?? "")}
@@ -257,12 +259,12 @@ export function CreateCampaignDialog({
                             v
                               ? (sessions.find((s) => s.id === v)?.label ?? "")
                               : sessionsLoading
-                                ? "Loading sessions..."
+                                ? t("Loading sessions...")
                                 : sessionsError
-                                  ? "Couldn't load sessions"
+                                  ? t("Couldn't load sessions")
                                   : sessions.length === 0
-                                    ? "No WhatsApp sessions yet"
-                                    : "Select a session to send from"
+                                    ? t("No WhatsApp sessions yet")
+                                    : t("Select a session to send from")
                           }
                         </SelectValue>
                       </SelectTrigger>
@@ -277,20 +279,21 @@ export function CreateCampaignDialog({
                   </Select>
                   {sessionsError ? (
                     <p className="text-xs text-destructive">
-                      We couldn&apos;t load your WhatsApp sessions. Close and reopen
-                      this form to try again.
+                      {t(
+                        "We couldn't load your WhatsApp sessions. Close and reopen this form to try again."
+                      )}
                     </p>
                   ) : sessions.length === 0 && !sessionsLoading ? (
                     <p className="text-xs text-muted-foreground">
-                      Connect WhatsApp in{" "}
+                      {t("Connect WhatsApp in")}{" "}
                       <Link
                         to="/integrations"
                         className="font-medium text-foreground underline underline-offset-2"
                         onClick={() => setOpen(false)}
                       >
-                        Integrations
+                        {t("Integrations")}
                       </Link>{" "}
-                      before creating a broadcast.
+                      {t("before creating a broadcast.")}
                     </p>
                   ) : null}
                   <FormMessage />
@@ -299,7 +302,7 @@ export function CreateCampaignDialog({
             />
 
             <div className="flex flex-col gap-2">
-              <FormLabel>Template</FormLabel>
+              <FormLabel>{t("Template")}</FormLabel>
               <Select
                 value={templateId}
                 onValueChange={(v) => applyTemplate(v ?? "none")}
@@ -309,30 +312,31 @@ export function CreateCampaignDialog({
                   <SelectValue>
                     {(v) =>
                       v && v !== "none"
-                        ? (templates.find((t) => t.id === v)?.name ?? "")
+                        ? (templates.find((tpl) => tpl.id === v)?.name ?? "")
                         : templates.length > 0
-                          ? "Write my own"
-                          : "No templates available"
+                          ? t("Write my own")
+                          : t("No templates available")
                     }
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Write my own</SelectItem>
-                  {templates.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.name}
+                  <SelectItem value="none">{t("Write my own")}</SelectItem>
+                  {templates.map((template) => (
+                    <SelectItem key={template.id} value={template.id}>
+                      {template.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               {templates.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
-                  Create a template first, or write your own message below.
+                  {t("Create a template first, or write your own message below.")}
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Optional — selecting a template fills in the message and any
-                  attachment.
+                  {t(
+                    "Optional — selecting a template fills in the message and any attachment."
+                  )}
                 </p>
               )}
             </div>
@@ -342,19 +346,21 @@ export function CreateCampaignDialog({
               name="messageText"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Message</FormLabel>
+                  <FormLabel>{t("Message")}</FormLabel>
                   <FormControl>
                     <textarea
                       id="campaign-message"
                       className="min-h-24 resize-none rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-                      placeholder="Hi {{firstName}}, ... -- must include {{name}}, {{firstName}} or {{phone}} so each recipient gets a personalized message."
+                      placeholder={t(
+                        "Hi {{firstName}}, ... -- must include {{name}}, {{firstName}} or {{phone}} so each recipient gets a personalized message."
+                      )}
                       {...field}
                     />
                   </FormControl>
                   {mediaKey && (
                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <FileTextIcon className="size-3" /> Includes the template's
-                      attachment.
+                      <FileTextIcon className="size-3" />{" "}
+                      {t("Includes the template's attachment.")}
                     </p>
                   )}
                   <FormMessage />
@@ -367,7 +373,7 @@ export function CreateCampaignDialog({
               name="scheduledAt"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Send at (optional)</FormLabel>
+                  <FormLabel>{t("Send at (optional)")}</FormLabel>
                   <FormControl>
                     <Input
                       id="campaign-schedule"
@@ -378,11 +384,11 @@ export function CreateCampaignDialog({
                   </FormControl>
                   {isPast && (
                     <p role="alert" className="text-xs font-medium text-destructive">
-                      Pick a time in the future.
+                      {t("Pick a time in the future.")}
                     </p>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    Leave blank to start sending immediately.
+                    {t("Leave blank to start sending immediately.")}
                   </p>
                   <FormMessage />
                 </FormItem>
@@ -394,7 +400,7 @@ export function CreateCampaignDialog({
               name="contactListId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Contact list</FormLabel>
+                  <FormLabel>{t("Contact list")}</FormLabel>
                   <Select
                     value={field.value}
                     onValueChange={(value) => field.onChange(value ?? "")}
@@ -407,10 +413,10 @@ export function CreateCampaignDialog({
                             v
                               ? (lists.find((l) => l.id === v)?.name ?? "")
                               : listsLoading
-                                ? "Loading lists..."
+                                ? t("Loading lists...")
                                 : lists.length === 0
-                                  ? "No contact lists yet"
-                                  : "Select a contact list"
+                                  ? t("No contact lists yet")
+                                  : t("Select a contact list")
                           }
                         </SelectValue>
                       </SelectTrigger>
@@ -418,24 +424,25 @@ export function CreateCampaignDialog({
                     <SelectContent>
                       {lists.map((l) => (
                         <SelectItem key={l.id} value={l.id}>
-                          {l.name} ({l.stats.owned} approved)
+                          {l.name} ({t("{count} approved", { count: l.stats.owned })})
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   {lists.length === 0 && !listsLoading ? (
                     <p className="text-xs text-muted-foreground">
-                      Create a{" "}
+                      {t("Create a")}{" "}
                       <Link
                         to="/contacts"
                         search={{ tab: "lists" }}
                         className="font-medium text-foreground underline underline-offset-2"
                         onClick={() => setOpen(false)}
                       >
-                        contact list
+                        {t("contact list")}
                       </Link>{" "}
-                      first -- broadcasts can only target a list, never raw
-                      contacts.
+                      {t(
+                        "first -- broadcasts can only target a list, never raw contacts."
+                      )}
                     </p>
                   ) : null}
                   <FormMessage />
@@ -446,24 +453,36 @@ export function CreateCampaignDialog({
             {watchContactListId && eligibility && !eligibilityLoading && (
               <div className="flex flex-col gap-1 rounded-md border p-3 text-xs">
                 <p className="font-medium">
-                  {eligibility.eligibleCount} eligible recipient
-                  {eligibility.eligibleCount === 1 ? "" : "s"}
+                  {eligibility.eligibleCount === 1
+                    ? t("{count} eligible recipient", {
+                        count: eligibility.eligibleCount,
+                      })
+                    : t("{count} eligible recipients", {
+                        count: eligibility.eligibleCount,
+                      })}
                   <span className="font-normal text-muted-foreground">
                     {" "}
-                    (after suppression, ownership, and cooldown filtering — not the
-                    list's raw size)
+                    {t(
+                      "(after suppression, ownership, and cooldown filtering — not the list's raw size)"
+                    )}
                   </span>
                 </p>
                 {sessionLimit && eligibility.eligibleCount > sessionLimit.remainingToday && (
                   <p className="flex items-start gap-1 text-muted-foreground">
                     <ClockIcon className="mt-0.5 size-3.5 shrink-0" />
                     <span>
-                      This number can send {sessionLimit.remainingToday} more today
+                      {t("This number can send {remaining} more today", {
+                        remaining: sessionLimit.remainingToday,
+                      })}
                       {sessionLimit.warmUpPercent < 100
-                        ? ` (still warming up, ${sessionLimit.warmUpPercent}% of the full limit)`
+                        ? t(" (still warming up, {percent}% of the full limit)", {
+                            percent: sessionLimit.warmUpPercent,
+                          })
                         : ""}
-                      . The other {eligibility.eligibleCount - sessionLimit.remainingToday} go out
-                      over the next few days.
+                      {t(". The other {count} go out over the next few days.", {
+                        count:
+                          eligibility.eligibleCount - sessionLimit.remainingToday,
+                      })}
                     </span>
                   </p>
                 )}
@@ -471,23 +490,26 @@ export function CreateCampaignDialog({
                   <p className="flex items-center gap-1 text-amber-600 dark:text-amber-500">
                     <ClockIcon className="size-3.5" />
                     {eligibility.recentlyUsed
-                      ? "This list was broadcast to recently — usable again at"
-                      : "This list is still aging — usable at"}{" "}
-                    {new Date(eligibility.usableAfter).toLocaleString()}.
+                      ? t("This list was broadcast to recently — usable again at")
+                      : t("This list is still aging — usable at")}{" "}
+                    {new Date(eligibility.usableAfter).toLocaleString(locale)}.
                   </p>
                 )}
                 {eligibility.overCeiling && (
                   <p className="flex items-center gap-1 text-destructive">
                     <AlertTriangleIcon className="size-3.5" />
-                    Exceeds this workspace's broadcast limit of{" "}
-                    {eligibility.ceiling}. Split into multiple lists/campaigns.
+                    {t(
+                      "Exceeds this workspace's broadcast limit of {ceiling}. Split into multiple lists/campaigns.",
+                      { ceiling: eligibility.ceiling }
+                    )}
                   </p>
                 )}
                 {eligibility.eligibleCount === 0 && (
                   <p className="flex items-center gap-1 text-destructive">
                     <AlertTriangleIcon className="size-3.5" />
-                    Everyone in this list is suppressed, on cooldown, or owned by
-                    another list.
+                    {t(
+                      "Everyone in this list is suppressed, on cooldown, or owned by another list."
+                    )}
                   </p>
                 )}
               </div>
@@ -496,8 +518,11 @@ export function CreateCampaignDialog({
             {needsTypedConfirm && !blockedByList && eligibility && (
               <div className="flex flex-col gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/5 p-3">
                 <label htmlFor="confirm-recipient-count" className="text-xs font-medium">
-                  This will message {eligibility.eligibleCount} people. Type{" "}
-                  <span className="font-mono">{eligibility.eligibleCount}</span> to confirm.
+                  {t("This will message {count} people. Type", {
+                    count: eligibility.eligibleCount,
+                  })}{" "}
+                  <span className="font-mono">{eligibility.eligibleCount}</span>{" "}
+                  {t("to confirm.")}
                 </label>
                 <Input
                   id="confirm-recipient-count"
@@ -525,10 +550,10 @@ export function CreateCampaignDialog({
               >
                 {submitting && <Loader2Icon className="animate-spin" />}
                 {submitting
-                  ? "Creating..."
+                  ? t("Creating...")
                   : watchScheduledAt
-                    ? "Schedule broadcast"
-                    : "Send now"}
+                    ? t("Schedule broadcast")
+                    : t("Send now")}
               </Button>
             </SheetFooter>
           </form>

@@ -3,6 +3,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Panel } from "@workspace/ui/components/panel"
+import { useT } from "@/lib/i18n"
 
 type Team = { id: string; name: string; description: string | null; members: { userId: string }[] }
 type Member = { userId: string; name: string; email: string }
@@ -13,14 +14,15 @@ export function TeamsList({ teams, members, onCreate, onSaveMembers }: {
   onCreate: (name: string) => void
   onSaveMembers: (teamId: string, userIds: string[]) => void
 }) {
+  const t = useT()
   const [name, setName] = useState("")
   const [selected, setSelected] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(teams.map((team) => [team.id, team.members.map((member) => member.userId)]))
   )
   return <div className="flex flex-col gap-3">
     <div className="flex gap-2">
-      <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="New team name" />
-      <Button disabled={!name.trim()} onClick={() => { onCreate(name.trim()); setName("") }}>Create team</Button>
+      <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={t("New team name")} />
+      <Button disabled={!name.trim()} onClick={() => { onCreate(name.trim()); setName("") }}>{t("Create team")}</Button>
     </div>
     {teams.map((team) => {
       const ids = selected[team.id] ?? team.members.map((member) => member.userId)
@@ -32,7 +34,7 @@ export function TeamsList({ teams, members, onCreate, onSaveMembers }: {
             <span>{member.name}<span className="ml-1 text-xs text-muted-foreground">{member.email}</span></span>
           </label>)}
         </div>
-        <Button size="sm" variant="outline" className="self-end" onClick={() => onSaveMembers(team.id, ids)}>Save members</Button>
+        <Button size="sm" variant="outline" className="self-end" onClick={() => onSaveMembers(team.id, ids)}>{t("Save members")}</Button>
       </Panel>
     })}
   </div>

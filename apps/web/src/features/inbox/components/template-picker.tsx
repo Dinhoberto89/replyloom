@@ -19,6 +19,7 @@ import {
 import { resolveTemplate, contactTemplateVariables } from "@workspace/db"
 import { waApi } from "@/lib/wa-api"
 import { getTemplates } from "@/features/templates/hooks/use-templates"
+import { useI18n } from "@/lib/i18n"
 
 export function TemplatePicker({
   workspaceId,
@@ -64,15 +65,16 @@ export function TemplatePicker({
     )
   }, [templates, query])
 
+  const { t } = useI18n()
   const vars = contactTemplateVariables(contact)
 
-  function pick(t: (typeof templates)[number]) {
-    const resolved = resolveTemplate(t.body, vars)
-    if (t.mediaKey) {
+  function pick(template: (typeof templates)[number]) {
+    const resolved = resolveTemplate(template.body, vars)
+    if (template.mediaKey) {
       onSendMediaTemplate({
-        templateId: t.id,
+        templateId: template.id,
         text: resolved || undefined,
-        mediaKey: t.mediaKey,
+        mediaKey: template.mediaKey,
       })
     } else {
       onInsertText(resolved)
@@ -90,8 +92,8 @@ export function TemplatePicker({
             size="icon"
             className="mb-0.5 shrink-0 text-muted-foreground"
             disabled={disabled}
-            aria-label="Templates"
-            title="Templates"
+            aria-label={t("Templates")}
+            title={t("Templates")}
           />
         }
       >
@@ -105,7 +107,7 @@ export function TemplatePicker({
         <div className="border-b border-border p-2">
           <Input
             autoFocus
-            placeholder="Search templates…"
+            placeholder={t("Search templates…")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -115,29 +117,29 @@ export function TemplatePicker({
             <div className="flex flex-col items-center gap-1 px-3 py-6 text-center text-xs text-muted-foreground">
               <SearchXIcon className="size-4" />
               {templates.length === 0
-                ? "No templates yet — add one from Automation."
-                : "No templates match."}
+                ? t("No templates yet — add one from Automation.")
+                : t("No templates match.")}
             </div>
           ) : (
-            filtered.map((t) => (
+            filtered.map((template) => (
               <button
-                key={t.id}
+                key={template.id}
                 type="button"
-                onClick={() => pick(t)}
+                onClick={() => pick(template)}
                 className="group flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-accent"
               >
-                {t.mediaKey &&
-                  (t.mediaType === "image" ? (
+                {template.mediaKey &&
+                  (template.mediaType === "image" ? (
                     <img
-                      src={waApi.mediaUrl(t.mediaKey)}
+                      src={waApi.mediaUrl(template.mediaKey)}
                       alt=""
                       className="mt-0.5 size-9 shrink-0 rounded-lg border border-border object-cover"
                     />
                   ) : (
                     <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
-                      {t.mediaType === "video" ? (
+                      {template.mediaType === "video" ? (
                         <VideoIcon className="size-4 text-muted-foreground" />
-                      ) : t.mediaType === "audio" ? (
+                      ) : template.mediaType === "audio" ? (
                         <FileAudioIcon className="size-4 text-muted-foreground" />
                       ) : (
                         <FileIcon className="size-4 text-muted-foreground" />
@@ -146,20 +148,20 @@ export function TemplatePicker({
                   ))}
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="flex items-center gap-1.5 text-sm font-medium">
-                    {t.name}
-                    {t.shortcut && (
+                    {template.name}
+                    {template.shortcut && (
                       <Badge variant="outline" className="text-[10px]">
-                        /{t.shortcut}
+                        /{template.shortcut}
                       </Badge>
                     )}
                   </span>
-                  {t.body ? (
+                  {template.body ? (
                     <span className="truncate text-xs text-muted-foreground">
-                      {t.body}
+                      {template.body}
                     </span>
                   ) : (
                     <span className="text-xs text-muted-foreground italic">
-                      {t.mediaType ?? "file"} attachment
+                      {template.mediaType ?? t("file")} {t("attachment")}
                     </span>
                   )}
                 </span>
@@ -169,9 +171,9 @@ export function TemplatePicker({
           )}
         </div>
         <div className="border-t border-border px-3 py-1.5 text-[10px] text-muted-foreground">
-          Tip: type{" "}
-          <code className="rounded bg-muted px-1 py-0.5">/shortcut</code> in the
-          composer
+          {t("Tip: type")}{" "}
+          <code className="rounded bg-muted px-1 py-0.5">/shortcut</code>{" "}
+          {t("in the composer")}
         </div>
       </PopoverContent>
     </Popover>

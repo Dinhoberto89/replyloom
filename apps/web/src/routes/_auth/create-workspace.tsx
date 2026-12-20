@@ -16,6 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@workspace/ui/components/form"
+import { useT } from "@/lib/i18n"
 
 // Reached when someone is signed in but isn't a member of any workspace --
 // e.g. they were removed from their last one, or their membership just
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/_auth/create-workspace")({
 })
 
 function CreateWorkspacePage() {
+  const t = useT()
 
   const form = useForm<CreateWorkspaceInput>({
     resolver: zodResolver(createWorkspaceSchema),
@@ -42,13 +44,13 @@ function CreateWorkspacePage() {
   async function onSubmit(data: CreateWorkspaceInput) {
     try {
       await createWorkspace({ data: { name: data.name } })
-      toast.success("Workspace created")
+      toast.success(t("Workspace created"))
       // Full navigation (not the router) so the whole app re-reads the
       // session's now-set activeOrganizationId from scratch, same as the
       // workspace switcher does after creating one.
       window.location.href = "/inbox"
     } catch (err: any) {
-      toast.error(err?.message ?? "Couldn't create the workspace.")
+      toast.error(t(err?.message ?? "Couldn't create the workspace."))
     }
   }
 
@@ -56,11 +58,12 @@ function CreateWorkspacePage() {
     <div>
       <div className="mb-6 text-center">
         <h1 className="mb-1 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-          Create your workspace
+          {t("Create your workspace")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          You&rsquo;re signed in, but not part of a workspace yet. Create one
-          to get started -- you&rsquo;ll be its owner.
+          {t(
+            "You're signed in, but not part of a workspace yet. Create one to get started -- you'll be its owner."
+          )}
         </p>
       </div>
 
@@ -71,11 +74,11 @@ function CreateWorkspacePage() {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Workspace name</FormLabel>
+                <FormLabel>{t("Workspace name")}</FormLabel>
                 <FormControl>
                   <Input
                     id="workspace-name"
-                    placeholder="e.g. Acme Support"
+                    placeholder={t("e.g. Acme Support")}
                     autoFocus
                     {...field}
                   />
@@ -90,7 +93,7 @@ function CreateWorkspacePage() {
             disabled={form.formState.isSubmitting}
             className="mt-1 w-full rounded-full bg-gradient-to-b from-primary to-primary/80 py-3.5 shadow-sm hover:opacity-90 active:scale-[0.98]"
           >
-            {form.formState.isSubmitting ? "Creating…" : "Create workspace"}
+            {form.formState.isSubmitting ? t("Creating…") : t("Create workspace")}
           </Button>
         </form>
       </Form>

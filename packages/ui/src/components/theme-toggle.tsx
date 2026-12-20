@@ -6,6 +6,7 @@ import { MoonIcon, SunIcon } from "lucide-react"
 
 import { cn } from "cn"
 import { buttonVariants } from "@workspace/ui/components/button"
+import { useI18n } from "@workspace/ui/lib/i18n"
 import {
   AnimatedThemeToggler
   
@@ -27,6 +28,7 @@ export function ThemeToggle({
   className?: string
 }) {
   const { resolvedTheme, setTheme } = useTheme()
+  const { t } = useI18n()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => setMounted(true), [])
@@ -39,7 +41,7 @@ export function ThemeToggle({
       duration={duration}
       theme={isDark ? "dark" : "light"}
       onThemeChange={setTheme}
-      aria-label="Toggle theme"
+      aria-label={t("Toggle theme")}
       className={cn(
         buttonVariants({ variant: "ghost", size: "icon" }),
         className

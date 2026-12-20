@@ -46,6 +46,7 @@ import {
   UsersIcon,
 } from "lucide-react"
 import { TableSkeleton } from "@/components/skeletons"
+import { useI18n } from "@/lib/i18n"
 import { CreateListSheet } from "./create-list-sheet"
 import { ListDetailSheet } from "./list-detail-sheet"
 import { archiveContactList, getContactLists } from "../hooks/use-contact-lists"
@@ -53,6 +54,7 @@ import { archiveContactList, getContactLists } from "../hooks/use-contact-lists"
 type ContactList = Awaited<ReturnType<typeof getContactLists>>[number]
 
 export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
+  const { t, locale } = useI18n()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState("")
   const [openListId, setOpenListId] = useState<string | null>(null)
@@ -68,9 +70,9 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contact-lists", workspaceId] })
       setArchiving(null)
-      toast.success("List archived")
+      toast.success(t("List archived"))
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't archive the list."),
+    onError: (err: any) => toast.error(t(err?.message ?? "Couldn't archive the list.")),
   })
 
   const rows = useMemo(() => {
@@ -90,11 +92,11 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search lists..."
+            placeholder={t("Search lists...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-8 w-72 ps-8"
-            aria-label="Search lists"
+            aria-label={t("Search lists")}
           />
         </div>
         <CreateListSheet workspaceId={workspaceId} onCreated={(id) => setOpenListId(id)} />
@@ -109,11 +111,11 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
           <Table containerClassName="min-h-0 flex-1 overflow-auto">
             <TableHeader className="sticky top-0 z-10 bg-muted">
               <TableRow>
-                <TableHead>List</TableHead>
-                <TableHead className="text-right">Approved</TableHead>
-                <TableHead className="text-right">Disabled</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
+                <TableHead>{t("List")}</TableHead>
+                <TableHead className="text-right">{t("Approved")}</TableHead>
+                <TableHead className="text-right">{t("Disabled")}</TableHead>
+                <TableHead>{t("Status")}</TableHead>
+                <TableHead>{t("Created")}</TableHead>
                 <TableHead className="w-20" />
               </TableRow>
             </TableHeader>
@@ -126,11 +128,11 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
                         <EmptyMedia variant="icon">
                           {search ? <SearchXIcon /> : <ListChecksIcon />}
                         </EmptyMedia>
-                        <EmptyTitle>{search ? "No matching lists" : "No contact lists yet"}</EmptyTitle>
+                        <EmptyTitle>{search ? t("No matching lists") : t("No contact lists yet")}</EmptyTitle>
                         <EmptyDescription>
                           {search
-                            ? `Nothing matches "${search}".`
-                            : "Broadcasts can only target a list. Create one to get started."}
+                            ? t('Nothing matches "{search}".', { search })
+                            : t("Broadcasts can only target a list. Create one to get started.")}
                         </EmptyDescription>
                       </EmptyHeader>
                     </Empty>
@@ -154,7 +156,7 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
                           <div>
                             <div className="font-medium group-hover:underline">{l.name}</div>
                             <div className="text-xs capitalize text-muted-foreground">
-                              {l.kind === "smart" ? "Smart · rule-based" : "Static · manual"}
+                              {l.kind === "smart" ? t("Smart · rule-based") : t("Static · manual")}
                             </div>
                           </div>
                         </div>
@@ -165,20 +167,22 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
                       </TableCell>
                       <TableCell>
                         {archived ? (
-                          <Badge variant="secondary">Archived</Badge>
+                          <Badge variant="secondary">{t("Archived")}</Badge>
                         ) : usable ? (
-                          <Badge variant="outline">Ready</Badge>
+                          <Badge variant="outline">{t("Ready")}</Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            title={`Usable after ${new Date(l.usableAfter!).toLocaleString()}`}
+                            title={t("Usable after {date}", {
+                              date: new Date(l.usableAfter!).toLocaleString(locale),
+                            })}
                           >
-                            Aging
+                            {t("Aging")}
                           </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {new Date(l.createdAt).toLocaleDateString()}
+                        {new Date(l.createdAt).toLocaleDateString(locale)}
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
@@ -190,7 +194,7 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
                                     variant="ghost"
                                     size="icon"
                                     className="size-8 text-muted-foreground"
-                                    aria-label="List actions"
+                                    aria-label={t("List actions")}
                                   />
                                 }
                               >
@@ -198,10 +202,10 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-40">
                                 <DropdownMenuItem onClick={() => setOpenListId(l.id)}>
-                                  <UsersIcon /> Manage members
+                                  <UsersIcon /> {t("Manage members")}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem variant="destructive" onClick={() => setArchiving(l)}>
-                                  <ArchiveIcon /> Archive
+                                  <ArchiveIcon /> {t("Archive")}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -227,20 +231,20 @@ export function ContactListsTab({ workspaceId }: { workspaceId: string }) {
       <AlertDialog open={!!archiving} onOpenChange={(open) => !open && setArchiving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Archive {archiving?.name}?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Archive {name}?", { name: archiving?.name ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Archived lists can&rsquo;t be targeted by new broadcasts. Existing campaigns aren&rsquo;t affected.
+              {t("Archived lists can't be targeted by new broadcasts. Existing campaigns aren't affected.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={archiveMutation.isPending}
               onClick={() =>
                 archiving && archiveMutation.mutate({ data: { workspaceId, listId: archiving.id } })
               }
             >
-              Archive
+              {t("Archive")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

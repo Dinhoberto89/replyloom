@@ -51,6 +51,8 @@ import {
 } from "lucide-react"
 import type { InboxFilter } from "../hooks/use-conversations"
 import { formatCompactCount } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
+import type { TranslateFn } from "@/lib/i18n"
 
 interface Conversation {
   id: string
@@ -71,17 +73,17 @@ interface Conversation {
   lastDirection: string | null
 }
 
-function formatTime(ts: number | null): string {
+function formatTime(ts: number | null, locale: string, t: TranslateFn): string {
   if (!ts) return ""
   const d = new Date(ts * 1000)
   const now = new Date()
   const diffMs = now.getTime() - d.getTime()
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
   if (diffDays === 0)
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-  if (diffDays === 1) return "Yesterday"
-  if (diffDays < 7) return d.toLocaleDateString([], { weekday: "short" })
-  return d.toLocaleDateString([], { month: "short", day: "numeric" })
+    return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
+  if (diffDays === 1) return t("Yesterday")
+  if (diffDays < 7) return d.toLocaleDateString(locale, { weekday: "short" })
+  return d.toLocaleDateString(locale, { month: "short", day: "numeric" })
 }
 
 function getInitials(name: string | null, jid: string | null): string {
@@ -105,21 +107,29 @@ const TYPE_ICON: Record<string, typeof ImageIcon> = {
   sticker: StickerIcon,
 }
 
-function previewFor(conv: Conversation): {
+const PREVIEW_TYPE_KEYS: Record<string, string> = {
+  image: "Photo",
+  video: "Video",
+  audio: "Audio",
+  document: "Document",
+  sticker: "Sticker",
+}
+
+function previewFor(conv: Conversation, t: TranslateFn): {
   icon: typeof ImageIcon | null
   text: string
 } {
   if (!conv.lastBody && !conv.lastType)
-    return { icon: null, text: "No messages yet" }
-  const prefix = conv.lastDirection === "out" ? "You: " : ""
+    return { icon: null, text: t("No messages yet") }
+  const prefix = conv.lastDirection === "out" ? t("You: ") : ""
   const Icon =
     conv.lastType && conv.lastType !== "text"
       ? (TYPE_ICON[conv.lastType] ?? null)
       : null
   if (conv.lastBody) return { icon: Icon, text: `${prefix}${conv.lastBody}` }
   const label = conv.lastType
-    ? conv.lastType[0].toUpperCase() + conv.lastType.slice(1)
-    : "Message"
+    ? t(PREVIEW_TYPE_KEYS[conv.lastType] ?? "Message")
+    : t("Message")
   return { icon: Icon, text: `${prefix}${label}` }
 }
 
@@ -135,9 +145,9 @@ export type ConversationCounts = {
   archived: number
 }
 
-function badge(n: number | undefined) {
+function badge(n: number | undefined, locale: string) {
   if (!n) return ""
-  return ` (${formatCompactCount(n)})`
+  return ` (${formatCompactCount(n, locale)})`
 }
 
 export function ConversationList({
@@ -189,6 +199,7 @@ export function ConversationList({
   onQueryChange: (query: string) => void
   counts?: ConversationCounts
 }) {
+  const { t, locale } = useI18n()
   const setQuery = onQueryChange
   const setTab = onTabChange
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
@@ -211,7 +222,7 @@ export function ConversationList({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search conversations…"
+              placeholder={t("Search conversations…")}
               className="h-8 pl-8"
             />
           </div>
@@ -223,8 +234,8 @@ export function ConversationList({
                     variant="outline"
                     size="icon"
                     className="h-8 w-8 shrink-0"
-                    aria-label="Start something new"
-                    title="Start something new"
+                    aria-label={t("Start something new")}
+                    title={t("Start something new")}
                   />
                 }
               >
@@ -232,10 +243,10 @@ export function ConversationList({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={onNewConversation}>
-                  <MessageSquarePlusIcon /> New conversation
+                  <MessageSquarePlusIcon /> {t("New conversation")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={onNewGroup}>
-                  <UsersIcon /> New group
+                  <UsersIcon /> {t("New group")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -246,8 +257,8 @@ export function ConversationList({
                 size="icon"
                 className="h-8 w-8 shrink-0"
                 onClick={onNewConversation}
-                aria-label="New conversation"
-                title="New conversation"
+                aria-label={t("New conversation")}
+                title={t("New conversation")}
               >
                 <MessageSquarePlusIcon className="size-4" />
               </Button>
@@ -273,23 +284,23 @@ export function ConversationList({
               scrolls, with the scrollbar itself hidden for a cleaner look. */}
           <div className="overflow-x-auto no-scrollbar">
             <TabsList className="w-fit min-w-full">
-              <TabsTrigger value="all" className="shrink-0" title={counts ? `${counts.all.toLocaleString()} conversations` : undefined}>
-                All{badge(counts?.all)}
+              <TabsTrigger value="all" className="shrink-0" title={counts ? t("{count} conversations", { count: counts.all.toLocaleString(locale) }) : undefined}>
+                {t("All")}{badge(counts?.all, locale)}
               </TabsTrigger>
-              <TabsTrigger value="direct" className="shrink-0" title={counts ? `${counts.direct.toLocaleString()} direct chats` : undefined}>
-                Direct{badge(counts?.direct)}
+              <TabsTrigger value="direct" className="shrink-0" title={counts ? t("{count} direct chats", { count: counts.direct.toLocaleString(locale) }) : undefined}>
+                {t("Direct")}{badge(counts?.direct, locale)}
               </TabsTrigger>
               <TabsTrigger value="groups" className="shrink-0">
-                Groups{badge(counts?.groups)}
+                {t("Groups")}{badge(counts?.groups, locale)}
               </TabsTrigger>
               <TabsTrigger value="unread" className="shrink-0">
-                Unread{badge(counts?.unread)}
+                {t("Unread")}{badge(counts?.unread, locale)}
               </TabsTrigger>
               <TabsTrigger value="pinned" className="shrink-0">
-                Pinned{badge(counts?.pinned)}
+                {t("Pinned")}{badge(counts?.pinned, locale)}
               </TabsTrigger>
               <TabsTrigger value="archived" className="shrink-0">
-                Archived{badge(counts?.archived)}
+                {t("Archived")}{badge(counts?.archived, locale)}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -307,19 +318,19 @@ export function ConversationList({
               </EmptyMedia>
               <EmptyTitle>
                 {trulyEmpty
-                  ? "No conversations yet"
+                  ? t("No conversations yet")
                   : tab === "archived"
-                    ? "No archived conversations"
-                    : "No matches"}
+                    ? t("No archived conversations")
+                    : t("No matches")}
               </EmptyTitle>
               <EmptyDescription>
                 {trulyEmpty
                   ? hasConnectedNumber
-                    ? "Your number is connected. Chats will appear here as messages come in — history may still be syncing."
-                    : "Connect a WhatsApp integration to start receiving messages."
+                    ? t("Your number is connected. Chats will appear here as messages come in — history may still be syncing.")
+                    : t("Connect a WhatsApp integration to start receiving messages.")
                   : tab === "archived"
-                    ? "Conversations you archive will show up here."
-                    : "Try a different search term or filter."}
+                    ? t("Conversations you archive will show up here.")
+                    : t("Try a different search term or filter.")}
               </EmptyDescription>
             </EmptyHeader>
             {trulyEmpty &&
@@ -332,7 +343,7 @@ export function ConversationList({
                     size="sm"
                   >
                     <SmartphoneIcon className="size-4" />
-                    Connect your first number
+                    {t("Connect your first number")}
                   </Button>
                 </EmptyContent>
               )}
@@ -345,7 +356,7 @@ export function ConversationList({
                   variant="outline"
                 >
                   <SmartphoneIcon className="size-4" />
-                  Manage integrations
+                  {t("Manage integrations")}
                 </Button>
               </EmptyContent>
             )}
@@ -357,7 +368,7 @@ export function ConversationList({
                 conv.kind === "group" ? conv.groupName : conv.contactName
               const avatar = conv.kind === "group" ? null : conv.contactAvatar
               const initials = getInitials(name, conv.contactJid)
-              const { icon: PreviewIcon, text: previewText } = previewFor(conv)
+              const { icon: PreviewIcon, text: previewText } = previewFor(conv, t)
               const isPinned = !!conv.pinnedAt
               const isResolved = conv.status === "resolved"
 
@@ -410,10 +421,10 @@ export function ConversationList({
                         <BellOffIcon className="size-3 shrink-0 text-muted-foreground" />
                       )}
                       <span className="truncate text-sm font-medium">
-                        {name ?? "Unknown"}
+                        {name ?? t("Unknown")}
                       </span>
                       <span className="ml-auto shrink-0 text-xs text-muted-foreground group-hover:hidden">
-                        {formatTime(conv.lastMessageAt)}
+                        {formatTime(conv.lastMessageAt, locale, t)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -447,7 +458,7 @@ export function ConversationList({
                     <button
                       type="button"
                       aria-label={
-                        isPinned ? "Unpin conversation" : "Pin conversation"
+                        isPinned ? t("Unpin conversation") : t("Pin conversation")
                       }
                       onClick={() => onTogglePin(conv.id, !isPinned)}
                       className="flex size-6 items-center justify-center rounded hover:bg-muted"
@@ -482,7 +493,7 @@ export function ConversationList({
                         render={
                           <button
                             type="button"
-                            aria-label="More actions"
+                            aria-label={t("More actions")}
                             className="flex size-6 items-center justify-center rounded hover:bg-muted"
                           />
                         }
@@ -497,7 +508,7 @@ export function ConversationList({
                           onClick={() => onTogglePin(conv.id, !isPinned)}
                         >
                           {isPinned ? <PinOffIcon /> : <PinIcon />}
-                          {isPinned ? "Unpin" : "Pin"} conversation
+                          {isPinned ? t("Unpin conversation") : t("Pin conversation")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() =>
@@ -509,7 +520,7 @@ export function ConversationList({
                           ) : (
                             <MailIcon />
                           )}
-                          Mark as {conv.unreadCount > 0 ? "read" : "unread"}
+                          {conv.unreadCount > 0 ? t("Mark as read") : t("Mark as unread")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() =>
@@ -524,14 +535,14 @@ export function ConversationList({
                           ) : (
                             <CheckCircle2Icon />
                           )}
-                          {isResolved ? "Reopen" : "Mark resolved"}
+                          {isResolved ? t("Reopen") : t("Mark resolved")}
                         </DropdownMenuItem>
                         {onToggleMute && (
                           <DropdownMenuItem
                             onClick={() => onToggleMute(conv.id, !conv.muted)}
                           >
                             {conv.muted ? <BellIcon /> : <BellOffIcon />}
-                            {conv.muted ? "Unmute" : "Mute"}
+                            {conv.muted ? t("Unmute") : t("Mute")}
                           </DropdownMenuItem>
                         )}
                         {onToggleArchive && (
@@ -545,7 +556,7 @@ export function ConversationList({
                             ) : (
                               <ArchiveIcon />
                             )}
-                            {conv.archived ? "Unarchive" : "Archive"}
+                            {conv.archived ? t("Unarchive") : t("Archive")}
                           </DropdownMenuItem>
                         )}
                       </DropdownMenuContent>
@@ -565,7 +576,7 @@ export function ConversationList({
                         event.preventDefault()
                         if (!isLoadingMore) onLoadMore?.()
                       }}
-                      text={isLoadingMore ? "Loading…" : "Next conversations"}
+                      text={isLoadingMore ? t("Loading…") : t("Next conversations")}
                     />
                   </PaginationItem>
                 </PaginationContent>

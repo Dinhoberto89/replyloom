@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner"
 import { getSessionStatus, connectSession } from "../hooks/use-sessions"
 import { useRealtimeEvent } from "@/features/realtime/hooks/use-realtime-event"
+import { useI18n } from "@/lib/i18n"
 
 export function QrConnectDialog({
   sessionId,
@@ -39,6 +40,7 @@ export function QrConnectDialog({
   onOpenChange: (open: boolean) => void
   onConnected: () => void
 }) {
+  const { t } = useI18n()
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const startedRef = useRef(false)
@@ -113,7 +115,7 @@ export function QrConnectDialog({
     connectSession({
       data: { sessionId, syncHistory, syncGroupMembers },
     }).catch(() =>
-      toast.error("Couldn't start the connection. Please try again.")
+      toast.error(t("Couldn't start the connection. Please try again."))
     )
   }
 
@@ -157,7 +159,7 @@ export function QrConnectDialog({
     connectSession({
       data: { sessionId, syncHistory, syncGroupMembers, force: true },
     }).catch(() =>
-      toast.error("Couldn't start the connection. Please try again.")
+      toast.error(t("Couldn't start the connection. Please try again."))
     )
   }
 
@@ -208,12 +210,12 @@ export function QrConnectDialog({
       <SheetContent side="right" className="w-full sm:max-w-md">
         <SheetHeader>
           <SheetTitle>
-            {isConnected ? sessionLabel : `Connect ${sessionLabel}`}
+            {isConnected ? sessionLabel : t("Connect {label}", { label: sessionLabel })}
           </SheetTitle>
           <SheetDescription>
             {isConnected
-              ? "This number is linked and syncing."
-              : "Scan this code with WhatsApp to link the number."}
+              ? t("This number is linked and syncing.")
+              : t("Scan this code with WhatsApp to link the number.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -222,7 +224,7 @@ export function QrConnectDialog({
             <div className="flex w-full flex-col gap-4">
               <div className="flex items-center gap-2 text-sm">
                 <CheckCircle2Icon className="size-4 text-primary" />
-                <span className="font-medium">Connected</span>
+                <span className="font-medium">{t("Connected")}</span>
                 {data?.user && (
                   <span className="text-muted-foreground">
                     {data.user.split(":")[0]}
@@ -234,7 +236,7 @@ export function QrConnectDialog({
                   htmlFor="sync-history-ro"
                   className="text-sm font-medium"
                 >
-                  Import chat history
+                  {t("Import chat history")}
                 </Label>
                 <Switch
                   id="sync-history-ro"
@@ -247,7 +249,7 @@ export function QrConnectDialog({
                   htmlFor="sync-group-members-ro"
                   className="text-sm font-medium"
                 >
-                  Sync group members
+                  {t("Sync group members")}
                 </Label>
                 <Switch
                   id="sync-group-members-ro"
@@ -256,9 +258,7 @@ export function QrConnectDialog({
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                These were set when the number was linked and only apply at
-                pairing time. To change them, delete this integration and
-                connect the number again.
+                {t("These were set when the number was linked and only apply at pairing time. To change them, delete this integration and connect the number again.")}
               </p>
             </div>
           ) : step === "options" ? (
@@ -266,11 +266,10 @@ export function QrConnectDialog({
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <Label htmlFor="sync-history" className="text-sm font-medium">
-                    Import chat history
+                    {t("Import chat history")}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Bring in this number's existing conversations. On by default
-                    -- turn off to only record messages from now on.
+                    {t("Bring in this number's existing conversations. On by default -- turn off to only record messages from now on.")}
                   </p>
                 </div>
                 <Switch
@@ -285,12 +284,10 @@ export function QrConnectDialog({
                     htmlFor="sync-group-members"
                     className="text-sm font-medium"
                   >
-                    Sync group members
+                    {t("Sync group members")}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Add every group's participants as contacts automatically.
-                    Off by default -- you can always sync a specific group's
-                    members later.
+                    {t("Add every group's participants as contacts automatically. Off by default -- you can always sync a specific group's members later.")}
                   </p>
                 </div>
                 <Switch
@@ -300,7 +297,7 @@ export function QrConnectDialog({
                 />
               </div>
               <Button onClick={startConnecting} className="mt-2">
-                Continue
+                {t("Continue")}
               </Button>
             </div>
           ) : connection === "connected" ? (
@@ -309,7 +306,7 @@ export function QrConnectDialog({
                 <CheckCircle2Icon className="size-7" />
               </div>
               <div>
-                <p className="text-sm font-medium">Connected</p>
+                <p className="text-sm font-medium">{t("Connected")}</p>
                 {data?.user && (
                   <p className="text-xs text-muted-foreground">
                     {data.user.split(":")[0]}
@@ -323,16 +320,16 @@ export function QrConnectDialog({
                 <AlertCircleIcon className="size-7" />
               </div>
               <div>
-                <p className="text-sm font-medium">Connection failed</p>
+                <p className="text-sm font-medium">{t("Connection failed")}</p>
                 <p className="text-xs text-muted-foreground">
                   {error
-                    ? "Could not reach the WhatsApp service. Check your network and try again."
-                    : "WhatsApp closed the connection before a QR code was ready. This can happen from network issues, WhatsApp rotating the QR, or a rejected pairing request."}
+                    ? t("Could not reach the WhatsApp service. Check your network and try again.")
+                    : t("WhatsApp closed the connection before a QR code was ready. This can happen from network issues, WhatsApp rotating the QR, or a rejected pairing request.")}
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={handleRetry}>
                 <RefreshCwIcon />
-                Retry connection
+                {t("Retry connection")}
               </Button>
             </div>
           ) : qrDataUrl ? (
@@ -340,29 +337,29 @@ export function QrConnectDialog({
               <div className="overflow-hidden rounded-xl border bg-white p-3">
                 <img
                   src={qrDataUrl}
-                  alt="WhatsApp QR code"
+                  alt={t("WhatsApp QR code")}
                   width={220}
                   height={220}
                 />
               </div>
               <ol className="w-full list-decimal space-y-1 ps-4 text-xs text-muted-foreground">
-                <li>Open WhatsApp on your phone</li>
-                <li>Go to Settings → Linked Devices</li>
-                <li>Tap "Link a Device" and scan this code</li>
+                <li>{t("Open WhatsApp on your phone")}</li>
+                <li>{t("Go to Settings → Linked Devices")}</li>
+                <li>{t("Tap \"Link a Device\" and scan this code")}</li>
               </ol>
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="relative flex size-1.5">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/60" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
                 </span>
-                Waiting for scan…
+                {t("Waiting for scan…")}
               </div>
             </>
           ) : (
             <div className="flex flex-col items-center gap-3 py-12 text-center">
               <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
               <p className="text-xs text-muted-foreground">
-                Preparing your connection…
+                {t("Preparing your connection…")}
               </p>
             </div>
           )}

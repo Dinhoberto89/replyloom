@@ -69,6 +69,8 @@ import { serverSetDisappearing } from "@/lib/wa-server"
 import { getMembers, getTeams } from "@/features/team/hooks/use-team"
 import { useRefreshContactProfile } from "@/features/contacts/hooks/use-refresh-contact-profile"
 import { shownOf, totalOf } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
+import { lifecycleStageLabel } from "@/lib/i18n/labels"
 
 const STAGES = ["lead", "active", "customer", "churned"] as const
 
@@ -116,7 +118,7 @@ function getInitials(name: string | null, jid: string | null): string {
 // is exactly the bug this was showing. Every other Select in this file
 // works around it by passing computed label text as SelectValue's
 // children; this does the same for the disappearing-messages selects.
-const DISAPPEARING_LABELS: Record<string, string> = {
+const DISAPPEARING_KEYS: Record<string, string> = {
   "0": "Off",
   "86400": "24 hours",
   "604800": "7 days",
@@ -134,6 +136,7 @@ export function ContactInfoPanel({
   onConvertToDeal?: () => void
   convertingToDeal?: boolean
 }) {
+  const { t, locale } = useI18n()
   const queryClient = useQueryClient()
   const [name, setName] = useState(conversation.contactName ?? "")
   const [noteText, setNoteText] = useState("")
@@ -153,13 +156,13 @@ export function ContactInfoPanel({
     mutationFn: (duration: number) => {
       const to =
         conversation.kind === "group" ? conversation.groupJid : conversation.contactJid
-      if (!to) throw new Error("No linked chat")
+      if (!to) throw new Error(t("No linked chat"))
       return serverSetDisappearing({
         data: { sessionId: conversation.waSessionId, to, duration },
       })
     },
-    onSuccess: () => toast.success("Disappearing messages updated"),
-    onError: () => toast.error("Couldn't update disappearing messages."),
+    onSuccess: () => toast.success(t("Disappearing messages updated")),
+    onError: () => toast.error(t("Couldn't update disappearing messages.")),
   })
 
   useEffect(() => {
@@ -216,9 +219,14 @@ export function ContactInfoPanel({
       }),
     onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ["group-members", workspaceId, conversation.groupJid] })
-      toast.success(`Synced ${res?.memberCount ?? 0} member${res?.memberCount === 1 ? "" : "s"}`)
+      const count = res?.memberCount ?? 0
+      toast.success(
+        count === 1
+          ? t("Synced {count} member", { count })
+          : t("Synced {count} members", { count })
+      )
     },
-    onError: (err: any) => toast.error(err?.message ?? "Couldn't sync group members."),
+    onError: (err: any) => toast.error(err?.message ?? t("Couldn't sync group members.")),
   })
   // Promote/demote/remove all require our own connected WhatsApp number to
   // actually be an admin (or owner) of this group -- WhatsApp enforces that
@@ -252,7 +260,7 @@ export function ContactInfoPanel({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conversations", workspaceId] })
       queryClient.invalidateQueries({ queryKey: ["contacts", workspaceId] })
-      toast.success("Assignment updated")
+      toast.success(t("Assignment updated"))
     },
   })
 
@@ -266,7 +274,7 @@ export function ContactInfoPanel({
       updateContact({ data: { workspaceId, contactId: contactId!, name: value } }),
     onSuccess: () => {
       invalidate()
-      toast.success("Contact updated")
+      toast.success(t("Contact updated"))
     },
   })
 
@@ -298,8 +306,8 @@ export function ContactInfoPanel({
     (member) => member.userId === conversation.contactAssignedTo
   )
   const assignmentLabel = assignedTeam
-    ? `Team: ${assignedTeam.name}`
-    : assignedMember?.name ?? "Unassigned"
+    ? t("Team: {name}", { name: assignedTeam.name })
+    : assignedMember?.name ?? t("Unassigned")
 
   if (conversation.kind === "group") {
     const sessionId = conversation.waSessionId
@@ -330,7 +338,7 @@ export function ContactInfoPanel({
                   )
                 }
               >
-                Save
+                {t("Save")}
               </Button>
               <Button
                 variant="ghost"
@@ -341,14 +349,14 @@ export function ContactInfoPanel({
                   setGroupSubject(conversation.groupName ?? "")
                 }}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
             </div>
           ) : (
             <div className="group flex items-center gap-1.5">
               <div>
                 <div className="font-semibold">
-                  {conversation.groupName ?? "Group"}
+                  {conversation.groupName ?? t("Group")}
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {groupJid?.split("@")[0]}
@@ -356,7 +364,7 @@ export function ContactInfoPanel({
               </div>
               <button
                 type="button"
-                aria-label="Rename group"
+                aria-label={t("Rename group")}
                 onClick={() => setEditingGroupSubject(true)}
                 className="flex size-6 items-center justify-center rounded text-muted-foreground opacity-0 hover:bg-muted hover:text-foreground group-hover:opacity-100"
               >
@@ -372,7 +380,7 @@ export function ContactInfoPanel({
           <div className="flex items-center justify-between">
             <Label className="flex items-center gap-1.5">
               <UsersIcon className="size-3.5" />
-              Members {groupMembersQuery.data?.participantCount ? `(${groupMembersQuery.data.participantCount})` : ""}
+              {t("Members")} {groupMembersQuery.data?.participantCount ? `(${groupMembersQuery.data.participantCount})` : ""}
             </Label>
             <Button
               variant="ghost"
@@ -386,7 +394,7 @@ export function ContactInfoPanel({
               ) : (
                 <RefreshCwIcon className="size-3.5" />
               )}
-              Sync members
+              {t("Sync members")}
             </Button>
           </div>
 
@@ -394,7 +402,7 @@ export function ContactInfoPanel({
             <Input
               value={newParticipant}
               onChange={(e) => setNewParticipant(e.target.value)}
-              placeholder="Add by phone number"
+              placeholder={t("Add by phone number")}
               className="h-8"
             />
             <Button
@@ -411,14 +419,14 @@ export function ContactInfoPanel({
                 setNewParticipant("")
               }}
             >
-              <UserPlusIcon className="size-3.5" /> Add
+              <UserPlusIcon className="size-3.5" /> {t("Add")}
             </Button>
           </div>
 
           {groupMembersQuery.isLoading ? (
-            <p className="text-xs text-muted-foreground">Loading members…</p>
+            <p className="text-xs text-muted-foreground">{t("Loading members…")}</p>
           ) : groupMembersQuery.data?.members.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No members synced yet.</p>
+            <p className="text-xs text-muted-foreground">{t("No members synced yet.")}</p>
           ) : (
             <div className="flex flex-col gap-1">
               {groupMembersQuery.data?.members.map((m) => (
@@ -441,7 +449,7 @@ export function ContactInfoPanel({
                   </div>
                   {m.role !== "member" && (
                     <Badge variant="outline" className="shrink-0 text-[10px]">
-                      {m.role === "superadmin" ? "Owner" : "Admin"}
+                      {m.role === "superadmin" ? t("Owner") : t("Admin")}
                     </Badge>
                   )}
                   {m.role !== "superadmin" && canManageGroupMembers && (
@@ -450,7 +458,7 @@ export function ContactInfoPanel({
                         render={
                           <button
                             type="button"
-                            aria-label="Member actions"
+                            aria-label={t("Member actions")}
                             className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
                           />
                         }
@@ -468,7 +476,7 @@ export function ContactInfoPanel({
                               })
                             }
                           >
-                            <ShieldOffIcon /> Remove as admin
+                            <ShieldOffIcon /> {t("Remove as admin")}
                           </DropdownMenuItem>
                         ) : (
                           <DropdownMenuItem
@@ -480,7 +488,7 @@ export function ContactInfoPanel({
                               })
                             }
                           >
-                            <ShieldIcon /> Make admin
+                            <ShieldIcon /> {t("Make admin")}
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
@@ -493,7 +501,7 @@ export function ContactInfoPanel({
                             })
                           }
                         >
-                          <UserMinusIcon /> Remove from group
+                          <UserMinusIcon /> {t("Remove from group")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -508,7 +516,7 @@ export function ContactInfoPanel({
 
         <div className="flex flex-col gap-2">
           <Label className="flex items-center gap-1.5">
-            <TimerIcon className="size-3.5" /> Disappearing messages
+            <TimerIcon className="size-3.5" /> {t("Disappearing messages")}
           </Label>
           <Select
             value={disappearing}
@@ -519,13 +527,13 @@ export function ContactInfoPanel({
             }}
           >
             <SelectTrigger>
-              <SelectValue>{DISAPPEARING_LABELS[disappearing] ?? "Off"}</SelectValue>
+              <SelectValue>{t(DISAPPEARING_KEYS[disappearing] ?? "Off")}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="0">Off</SelectItem>
-              <SelectItem value="86400">24 hours</SelectItem>
-              <SelectItem value="604800">7 days</SelectItem>
-              <SelectItem value="7776000">90 days</SelectItem>
+              <SelectItem value="0">{t("Off")}</SelectItem>
+              <SelectItem value="86400">{t("24 hours")}</SelectItem>
+              <SelectItem value="604800">{t("7 days")}</SelectItem>
+              <SelectItem value="7776000">{t("90 days")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -534,7 +542,7 @@ export function ContactInfoPanel({
 
         <div className="flex flex-col gap-2">
           <Label className="flex items-center gap-1.5">
-            <LinkIcon className="size-3.5" /> Invite link
+            <LinkIcon className="size-3.5" /> {t("Invite link")}
           </Label>
           {inviteLink ? (
             <div className="flex items-center gap-1.5">
@@ -543,10 +551,10 @@ export function ContactInfoPanel({
                 variant="outline"
                 size="icon"
                 className="h-8 w-8 shrink-0"
-                aria-label="Copy invite link"
+                aria-label={t("Copy invite link")}
                 onClick={() => {
                   navigator.clipboard.writeText(inviteLink)
-                  toast.success("Invite link copied")
+                  toast.success(t("Invite link copied"))
                 }}
               >
                 <CopyIcon className="size-3.5" />
@@ -565,7 +573,7 @@ export function ContactInfoPanel({
                 )
               }
             >
-              <LinkIcon className="size-3.5" /> Get invite link
+              <LinkIcon className="size-3.5" /> {t("Get invite link")}
             </Button>
           )}
           {inviteLink && (
@@ -580,13 +588,13 @@ export function ContactInfoPanel({
                   {
                     onSuccess: (res) => {
                       setInviteLink(res.link)
-                      toast.success("Invite link reset")
+                      toast.success(t("Invite link reset"))
                     },
                   }
                 )
               }
             >
-              Reset link
+              {t("Reset link")}
             </Button>
           )}
         </div>
@@ -599,26 +607,26 @@ export function ContactInfoPanel({
           className="w-fit gap-1.5 text-destructive hover:text-destructive"
           onClick={() => setConfirmLeaveGroup(true)}
         >
-          <LogOutIcon className="size-3.5" /> Leave group
+          <LogOutIcon className="size-3.5" /> {t("Leave group")}
         </Button>
 
         <AlertDialog open={confirmLeaveGroup} onOpenChange={setConfirmLeaveGroup}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Leave {conversation.groupName ?? "this group"}?</AlertDialogTitle>
+              <AlertDialogTitle>{t("Leave {name}?", { name: conversation.groupName ?? t("this group") })}</AlertDialogTitle>
               <AlertDialogDescription>
-                You&rsquo;ll stop receiving messages from this group until someone adds you back.
+                {t("You'll stop receiving messages from this group until someone adds you back.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
                   groupActions.leave.mutate({ sessionId })
                   setConfirmLeaveGroup(false)
                 }}
               >
-                Leave group
+                {t("Leave group")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -629,7 +637,7 @@ export function ContactInfoPanel({
 
 
   const isPinned = !!conversation.contactPinnedAt
-  const displayName = conversation.contactName ?? "Unknown contact"
+  const displayName = conversation.contactName ?? t("Unknown contact")
 
   return (
     <div className="flex flex-col gap-5 px-5 py-5">
@@ -647,8 +655,8 @@ export function ContactInfoPanel({
           {contactId && conversation.contactJid && (
             <button
               type="button"
-              aria-label="Refresh photo"
-              title="Refresh photo & about from WhatsApp"
+              aria-label={t("Refresh photo")}
+              title={t("Refresh photo & about from WhatsApp")}
               disabled={refreshProfile.isPending}
               onClick={() =>
                 refreshProfile.mutate({
@@ -669,7 +677,7 @@ export function ContactInfoPanel({
           <span className="font-semibold">{displayName}</span>
           <button
             type="button"
-            aria-label={isPinned ? "Unpin contact" : "Pin contact"}
+            aria-label={isPinned ? t("Unpin contact") : t("Pin contact")}
             onClick={() => contactId && pinMutation.mutate(!isPinned)}
             className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
           >
@@ -682,8 +690,8 @@ export function ContactInfoPanel({
           {contactId && (
             <button
               type="button"
-              aria-label={conversation.contactBlocked ? "Unblock contact" : "Block contact"}
-              title={conversation.contactBlocked ? "Unblock contact" : "Block contact"}
+              aria-label={conversation.contactBlocked ? t("Unblock contact") : t("Block contact")}
+              title={conversation.contactBlocked ? t("Unblock contact") : t("Block contact")}
               disabled={blockMutation.isPending}
               onClick={() =>
                 blockMutation.mutate({
@@ -709,7 +717,7 @@ export function ContactInfoPanel({
         </div>
         {conversation.contactBlocked && (
           <Badge variant="destructive" className="text-[10px]">
-            Blocked
+            {t("Blocked")}
           </Badge>
         )}
         <span className="text-xs text-muted-foreground">
@@ -730,7 +738,7 @@ export function ContactInfoPanel({
         )}
         {contactId && (
           <div className="flex w-full flex-col gap-2 text-left">
-            <Label>Assigned to</Label>
+            <Label>{t("Assigned to")}</Label>
             <Select
               value={conversation.contactAssignedTo ?? (conversation.contactAssignedTeamId ? `team:${conversation.contactAssignedTeamId}` : "unassigned")}
               onValueChange={(value) => value && assignMutation.mutate({
@@ -742,9 +750,9 @@ export function ContactInfoPanel({
               <SelectValue>{assignmentLabel}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="unassigned">Unassigned</SelectItem>
+                <SelectItem value="unassigned">{t("Unassigned")}</SelectItem>
                 {(teamsQuery.data ?? []).map((team) => (
-                  <SelectItem key={team.id} value={`team:${team.id}`}>Team: {team.name}</SelectItem>
+                  <SelectItem key={team.id} value={`team:${team.id}`}>{t("Team: {name}", { name: team.name })}</SelectItem>
                 ))}
                 {(membersQuery.data ?? []).map((member) => (
                   <SelectItem key={member.userId} value={member.userId}>{member.name}</SelectItem>
@@ -769,7 +777,7 @@ export function ContactInfoPanel({
             <RefreshCwIcon
               className={`size-3 ${refreshProfile.isPending ? "animate-spin" : ""}`}
             />
-            {refreshProfile.isPending ? "Refreshing…" : "Refresh photo & about"}
+            {refreshProfile.isPending ? t("Refreshing…") : t("Refresh photo & about")}
           </button>
         )}
       </div>
@@ -789,12 +797,12 @@ export function ContactInfoPanel({
           ) : (
             <TrendingUpIcon className="size-4" />
           )}
-          Convert to deal
+          {t("Convert to deal")}
         </Button>
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="panel-contact-name">Name</Label>
+        <Label htmlFor="panel-contact-name">{t("Name")}</Label>
         <div className="flex gap-2">
           <Input
             id="panel-contact-name"
@@ -811,30 +819,26 @@ export function ContactInfoPanel({
             }
             onClick={() => contactId && saveNameMutation.mutate(name.trim())}
           >
-            Save
+            {t("Save")}
           </Button>
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>Lifecycle stage</Label>
+        <Label>{t("Lifecycle stage")}</Label>
         <Select
           value={conversation.contactLifecycleStage ?? "lead"}
           onValueChange={(v) => v && contactId && stageMutation.mutate(v)}
         >
           <SelectTrigger>
             <SelectValue>
-              {(v) =>
-                typeof v === "string" && v
-                  ? v.charAt(0).toUpperCase() + v.slice(1)
-                  : ""
-              }
+              {(v) => (typeof v === "string" && v ? lifecycleStageLabel(v, t) : "")}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {STAGES.map((s) => (
-              <SelectItem key={s} value={s} className="capitalize">
-                {s}
+              <SelectItem key={s} value={s}>
+                {lifecycleStageLabel(s, t)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -844,7 +848,7 @@ export function ContactInfoPanel({
       {conversation.contactJid && (
         <div className="flex flex-col gap-2">
           <Label className="flex items-center gap-1.5">
-            <TimerIcon className="size-3.5" /> Disappearing messages
+            <TimerIcon className="size-3.5" /> {t("Disappearing messages")}
           </Label>
           <Select
             value={disappearing}
@@ -855,13 +859,13 @@ export function ContactInfoPanel({
             }}
           >
             <SelectTrigger>
-              <SelectValue>{DISAPPEARING_LABELS[disappearing] ?? "Off"}</SelectValue>
+              <SelectValue>{t(DISAPPEARING_KEYS[disappearing] ?? "Off")}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="0">Off</SelectItem>
-              <SelectItem value="86400">24 hours</SelectItem>
-              <SelectItem value="604800">7 days</SelectItem>
-              <SelectItem value="7776000">90 days</SelectItem>
+              <SelectItem value="0">{t("Off")}</SelectItem>
+              <SelectItem value="86400">{t("24 hours")}</SelectItem>
+              <SelectItem value="604800">{t("7 days")}</SelectItem>
+              <SelectItem value="7776000">{t("90 days")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -869,11 +873,11 @@ export function ContactInfoPanel({
 
       {tagsQuery.data && tagsQuery.data.length > 0 && (
         <div className="flex flex-col gap-2">
-          <Label>Tags</Label>
+          <Label>{t("Tags")}</Label>
           <div className="flex flex-wrap gap-1">
-            {tagsQuery.data.map((t) => (
-              <Badge key={t.tagId} variant="outline">
-                {t.tagName}
+            {tagsQuery.data.map((tag) => (
+              <Badge key={tag.tagId} variant="outline">
+                {tag.tagName}
               </Badge>
             ))}
           </div>
@@ -889,7 +893,7 @@ export function ContactInfoPanel({
           render={<Link to="/contacts" />}
         >
           <ExternalLinkIcon className="size-3.5" />
-          View full contact record
+          {t("View full contact record")}
         </Button>
       )}
 
@@ -897,13 +901,13 @@ export function ContactInfoPanel({
 
       <div className="flex flex-col gap-2">
         <Label className="flex items-center gap-1.5">
-          <StickyNoteIcon className="size-3.5" /> Notes
+          <StickyNoteIcon className="size-3.5" /> {t("Notes")}
         </Label>
         <div className="flex flex-col gap-2">
           <Textarea
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
-            placeholder="Add a note about this contact…"
+            placeholder={t("Add a note about this contact…")}
             className="min-h-16"
           />
           <Button
@@ -914,12 +918,12 @@ export function ContactInfoPanel({
             }
             onClick={() => contactId && addNoteMutation.mutate(noteText.trim())}
           >
-            Add note
+            {t("Add note")}
           </Button>
         </div>
         <div className="flex flex-col gap-2">
           {noteItems.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No notes yet.</p>
+            <p className="text-xs text-muted-foreground">{t("No notes yet.")}</p>
           ) : (
             noteItems.map((n) => (
               <div
@@ -928,7 +932,7 @@ export function ContactInfoPanel({
               >
                 <p className="break-words whitespace-pre-wrap">{n.body}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">
-                  {new Date(n.createdAt).toLocaleString()}
+                  {new Date(n.createdAt).toLocaleString(locale)}
                 </p>
               </div>
             ))
@@ -939,7 +943,7 @@ export function ContactInfoPanel({
             total={totalOf(notesQuery.data)}
             loading={notesQuery.isFetchingNextPage}
             onLoadMore={() => notesQuery.fetchNextPage()}
-            label="Older notes"
+            label={t("Older notes")}
           />
         </div>
       </div>

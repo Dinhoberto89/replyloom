@@ -90,6 +90,8 @@ import { TableSkeleton } from "@/components/skeletons"
 import { useNavigate } from "@tanstack/react-router"
 import { shouldFetchNextPage } from "@/lib/pagination"
 import { formatTotal } from "@/lib/format-count"
+import { useI18n } from "@/lib/i18n"
+import { lifecycleStageLabel } from "@/lib/i18n/labels"
 
 interface Contact {
   id: string
@@ -162,6 +164,7 @@ export function ContactsTable({
 
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { t, locale } = useI18n()
 
   useEffect(() => {
     if (pendingNextPage && data.length > previousDataLength.current) {
@@ -198,7 +201,7 @@ export function ContactsTable({
       setContactPinned({ data: vars }),
     onSuccess: invalidateContacts,
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't update the contact pin."),
+      toast.error(t(err?.message ?? "Couldn't update the contact pin.")),
   })
 
   const blockMutation = useBlockContact(workspaceId)
@@ -208,10 +211,10 @@ export function ContactsTable({
     onSuccess: () => {
       invalidateContacts()
       setDeletingContact(null)
-      toast.success("Contact deleted")
+      toast.success(t("Contact deleted"))
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't delete the contact."),
+      toast.error(t(err?.message ?? "Couldn't delete the contact.")),
   })
 
   const bulkDeleteMutation = useMutation({
@@ -223,11 +226,13 @@ export function ContactsTable({
       setBulkDeleteOpen(false)
       setPendingDelete([])
       toast.success(
-        `Deleted ${result.count} contact${result.count === 1 ? "" : "s"}`
+        result.count === 1
+          ? t("Deleted {count} contact", { count: result.count })
+          : t("Deleted {count} contacts", { count: result.count })
       )
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't delete the selected contacts."),
+      toast.error(t(err?.message ?? "Couldn't delete the selected contacts.")),
   })
 
   // Broadcasting straight from a contact selection is intentionally not
@@ -256,14 +261,22 @@ export function ContactsTable({
       setRowSelection({})
       if (res.skipped > 0) {
         toast.warning(
-          `Added ${res.added} to ${vars.listName}. Skipped ${res.skipped} with no existing conversation.`
+          t(
+            "Added {added} to {listName}. Skipped {skipped} with no existing conversation.",
+            { added: res.added, listName: vars.listName, skipped: res.skipped }
+          )
         )
       } else {
-        toast.success(`Added ${res.added} to ${vars.listName}`)
+        toast.success(
+          t("Added {added} to {listName}", {
+            added: res.added,
+            listName: vars.listName,
+          })
+        )
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message ?? "Couldn't add contacts to the list."),
+      toast.error(t(err?.message ?? "Couldn't add contacts to the list.")),
   })
 
   const columns = columnHelper.columns([
@@ -280,7 +293,7 @@ export function ContactsTable({
             onCheckedChange={(value) =>
               table.toggleAllPageRowsSelected(!!value)
             }
-            aria-label="Select all"
+            aria-label={t("Select all")}
           />
         </div>
       ),
@@ -289,7 +302,7 @@ export function ContactsTable({
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label={t("Select row")}
           />
         </div>
       ),
@@ -304,7 +317,7 @@ export function ContactsTable({
         return (
           <button
             type="button"
-            aria-label={pinned ? "Unpin contact" : "Pin contact"}
+            aria-label={pinned ? t("Unpin contact") : t("Pin contact")}
             onClick={() =>
               pinMutation.mutate({
                 contactId: row.original.id,
@@ -325,7 +338,7 @@ export function ContactsTable({
       enableHiding: false,
     }),
     columnHelper.accessor("name", {
-      header: "Name",
+      header: t("Name"),
       cell: ({ row }) => (
         <button
           type="button"
@@ -350,10 +363,10 @@ export function ContactsTable({
           </div>
           <div>
             <div className="flex items-center gap-1.5 font-medium hover:underline">
-              {row.original.name ?? "Unknown"}
+              {row.original.name ?? t("Unknown")}
               {row.original.blocked && (
                 <Badge variant="destructive" className="text-[10px] px-1 py-0">
-                  Blocked
+                  {t("Blocked")}
                 </Badge>
               )}
             </div>
@@ -365,7 +378,7 @@ export function ContactsTable({
       ),
     }),
     columnHelper.accessor("lifecycleStage", {
-      header: "Stage",
+      header: t("Stage"),
       cell: ({ row }) => {
         const stage = row.original.lifecycleStage
         const variant =
@@ -376,13 +389,13 @@ export function ContactsTable({
               : "outline"
         return (
           <Badge variant={variant} className="capitalize">
-            {stage}
+            {lifecycleStageLabel(stage, t)}
           </Badge>
         )
       },
     }),
     columnHelper.accessor("sessionLabel", {
-      header: "Integration",
+      header: t("Integration"),
       cell: ({ row }) => {
         const label = row.original.sessionLabel
         return label ? (
@@ -393,11 +406,12 @@ export function ContactsTable({
       },
     }),
     columnHelper.accessor("lastContactedAt", {
-      header: "Last Contacted",
+      header: t("Last Contacted"),
       cell: ({ row }) => {
         const ts = row.original.lastContactedAt
-        if (!ts) return <span className="text-muted-foreground">Never</span>
-        return new Date(ts * 1000).toLocaleDateString()
+        if (!ts)
+          return <span className="text-muted-foreground">{t("Never")}</span>
+        return new Date(ts * 1000).toLocaleDateString(locale)
       },
     }),
     columnHelper.display({
@@ -417,7 +431,7 @@ export function ContactsTable({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
             <DropdownMenuItem onClick={() => setEditingContact(row.original)}>
-              <PencilIcon /> Edit
+              <PencilIcon /> {t("Edit")}
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={!row.original.conversationId}
@@ -429,7 +443,7 @@ export function ContactsTable({
                 })
               }
             >
-              <MessageSquareIcon /> View conversation
+              <MessageSquareIcon /> {t("View conversation")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() =>
@@ -440,7 +454,7 @@ export function ContactsTable({
               }
             >
               {row.original.pinnedAt ? <PinOffIcon /> : <PinIcon />}
-              {row.original.pinnedAt ? "Unpin" : "Pin"}
+              {row.original.pinnedAt ? t("Unpin") : t("Pin")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() =>
@@ -453,13 +467,13 @@ export function ContactsTable({
               }
             >
               {row.original.blocked ? <ShieldCheckIcon /> : <BanIcon />}
-              {row.original.blocked ? "Unblock" : "Block"}
+              {row.original.blocked ? t("Unblock") : t("Block")}
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
               onClick={() => setDeletingContact(row.original)}
             >
-              <TrashIcon /> Delete
+              <TrashIcon /> {t("Delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -503,7 +517,7 @@ export function ContactsTable({
   const totalPages = total
     ? Math.max(1, Math.ceil(total.total / pageSize), table.getPageCount())
     : table.getPageCount()
-  const totalPagesLabel = `${totalPages.toLocaleString()}${total?.capped ? "+" : ""}`
+  const totalPagesLabel = `${totalPages.toLocaleString(locale)}${total?.capped ? "+" : ""}`
   const hasNoContacts = data.length === 0 && !searching
   const noMatches = data.length === 0 && searching
 
@@ -514,20 +528,20 @@ export function ContactsTable({
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search name, phone, or JID..."
+              placeholder={t("Search name, phone, or JID...")}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
                 setPagination((p) => ({ ...p, pageIndex: 0 }))
               }}
               className="h-8 w-72 ps-8"
-              aria-label="Search contacts"
+              aria-label={t("Search contacts")}
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
+                aria-label={t("Clear search")}
                 className="absolute end-2 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <XIcon className="size-3" />
@@ -537,7 +551,9 @@ export function ContactsTable({
           {selectedRows.length > 0 && (
             <div className="flex items-center gap-2 border-l pl-2">
               <span className="text-xs text-muted-foreground">
-                {selectedRows.length} selected
+                {t("{count} selected", {
+                  count: selectedRows.length.toLocaleString(locale),
+                })}
               </span>
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -550,18 +566,18 @@ export function ContactsTable({
                   }
                 >
                   <ListPlusIcon />
-                  <span className="hidden lg:inline">Add to list</span>
+                  <span className="hidden lg:inline">{t("Add to list")}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-56">
                   <DropdownMenuGroup>
-                  <DropdownMenuLabel>Add to static list</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("Add to static list")}</DropdownMenuLabel>
                   {staticLists.length === 0 ? (
                     <DropdownMenuItem
                       onClick={() =>
                         navigate({ to: "/contacts", search: { tab: "lists" } })
                       }
                     >
-                      No lists yet — create one
+                      {t("No lists yet — create one")}
                     </DropdownMenuItem>
                   ) : (
                     staticLists.map((l) => (
@@ -591,7 +607,7 @@ export function ContactsTable({
                 }}
               >
                 <Trash2Icon />
-                <span className="hidden lg:inline">Delete</span>
+                <span className="hidden lg:inline">{t("Delete")}</span>
               </Button>
             </div>
           )}
@@ -648,13 +664,18 @@ export function ContactsTable({
                         </EmptyMedia>
                         <EmptyTitle>
                           {hasNoContacts
-                            ? "No contacts yet"
-                            : "No matching contacts"}
+                            ? t("No contacts yet")
+                            : t("No matching contacts")}
                         </EmptyTitle>
                         <EmptyDescription>
                           {hasNoContacts
-                            ? "Messages from WhatsApp will create contacts automatically."
-                            : `Nothing matches "${searchQuery}". Try a name, phone number, or JID.`}
+                            ? t(
+                                "Messages from WhatsApp will create contacts automatically."
+                              )
+                            : t(
+                                'Nothing matches "{query}". Try a name, phone number, or JID.',
+                                { query: searchQuery }
+                              )}
                         </EmptyDescription>
                       </EmptyHeader>
                       {noMatches && (
@@ -664,7 +685,7 @@ export function ContactsTable({
                           className="mt-2"
                           onClick={() => setSearchQuery("")}
                         >
-                          Clear search
+                          {t("Clear search")}
                         </Button>
                       )}
                     </Empty>
@@ -679,11 +700,29 @@ export function ContactsTable({
       <div className="flex shrink-0 items-center justify-between">
         <div className="text-sm text-muted-foreground">
           {selectedRows.length > 0
-            ? `${selectedRows.length.toLocaleString()} selected · `
+            ? `${t("{count} selected", { count: selectedRows.length.toLocaleString(locale) })} · `
             : ""}
           {total
-            ? `${formatTotal(total.total, total.capped)} ${searching ? "match" : "contact"}${total.total === 1 && !total.capped ? "" : searching ? "es" : "s"}`
-            : `${table.getFilteredRowModel().rows.length.toLocaleString()} loaded`}
+            ? searching
+              ? total.total === 1 && !total.capped
+                ? t("{count} match", {
+                    count: formatTotal(total.total, total.capped, locale),
+                  })
+                : t("{count} matches", {
+                    count: formatTotal(total.total, total.capped, locale),
+                  })
+              : total.total === 1 && !total.capped
+                ? t("{count} contact", {
+                    count: formatTotal(total.total, total.capped, locale),
+                  })
+                : t("{count} contacts", {
+                    count: formatTotal(total.total, total.capped, locale),
+                  })
+            : t("{count} loaded", {
+                count: table
+                  .getFilteredRowModel()
+                  .rows.length.toLocaleString(locale),
+              })}
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -692,13 +731,17 @@ export function ContactsTable({
             className="size-8"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            aria-label="Previous page"
+            aria-label={t("Previous page")}
           >
             <ChevronLeftIcon />
           </Button>
           <span className="text-sm">
-            Page {(table.state.pagination.pageIndex + 1).toLocaleString()} of{" "}
-            {totalPagesLabel}
+            {t("Page {page} of {total}", {
+              page: (table.state.pagination.pageIndex + 1).toLocaleString(
+                locale
+              ),
+              total: totalPagesLabel,
+            })}
           </span>
           <Button
             variant="outline"
@@ -706,7 +749,7 @@ export function ContactsTable({
             className="size-8"
             onClick={handleNextPage}
             disabled={isLoadingMore || (!table.getCanNextPage() && !hasMore)}
-            aria-label="Next page"
+            aria-label={t("Next page")}
           >
             <ChevronRightIcon />
           </Button>
@@ -723,23 +766,29 @@ export function ContactsTable({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Delete {pendingDelete.length} contact
-              {pendingDelete.length === 1 ? "" : "s"}?
+              {pendingDelete.length === 1
+                ? t("Delete {count} contact?", {
+                    count: pendingDelete.length,
+                  })
+                : t("Delete {count} contacts?", {
+                    count: pendingDelete.length,
+                  })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes these contacts along with their
-              conversations, messages and notes. This can&rsquo;t be undone.
+              {t(
+                "This permanently removes these contacts along with their conversations, messages and notes. This can't be undone."
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={bulkDeleteMutation.isPending}
               onClick={() =>
                 bulkDeleteMutation.mutate(pendingDelete.map((c) => c.id))
               }
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -751,22 +800,25 @@ export function ContactsTable({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Delete {deletingContact?.name ?? "this contact"}?
+              {t("Delete {name}?", {
+                name: deletingContact?.name ?? t("this contact"),
+              })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes the contact along with their
-              conversation, messages and notes. This can&rsquo;t be undone.
+              {t(
+                "This permanently removes the contact along with their conversation, messages and notes. This can't be undone."
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={deleteMutation.isPending}
               onClick={() =>
                 deletingContact && deleteMutation.mutate(deletingContact.id)
               }
             >
-              Delete
+              {t("Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

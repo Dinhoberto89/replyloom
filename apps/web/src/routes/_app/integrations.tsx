@@ -23,6 +23,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { CardGridSkeleton } from "@/components/skeletons"
 import { toast } from "sonner"
+import { useI18n } from "@/lib/i18n"
 
 export const Route = createFileRoute("/_app/integrations")({
   staticData: { title: "Integrations" },
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/_app/integrations")({
 
 function IntegrationsPage() {
   const { workspaceId } = useRouteContext({ from: "/_app" })
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [connectSessionId, setConnectSessionId] = useState<string | null>(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
@@ -49,7 +51,7 @@ function IntegrationsPage() {
       createSession({ data: { workspaceId, ...vars } }),
     onSuccess: (session) => {
       queryClient.invalidateQueries({ queryKey: ["sessions", workspaceId] })
-      toast.success("Session created")
+      toast.success(t("Session created"))
       // Go straight into the QR flow — the user just said what number
       // this is, the natural next step is linking it, not another click.
       setConnectSessionId(session.id)
@@ -60,14 +62,14 @@ function IntegrationsPage() {
     mutationFn: (sessionId: string) => deleteSession({ data: { sessionId } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sessions", workspaceId] })
-      toast.success("Session deleted")
+      toast.success(t("Session deleted"))
     },
   })
 
   function handleDisconnect(sessionId: string) {
     disconnectSession({ data: { sessionId } }).catch((err) => {
       console.error(err)
-      toast.error("Couldn't disconnect this session. Please try again.")
+      toast.error(t("Couldn't disconnect this session. Please try again."))
     })
     setTimeout(
       () =>
@@ -82,10 +84,9 @@ function IntegrationsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Integrations</h2>
+          <h2 className="text-lg font-semibold">{t("Integrations")}</h2>
           <p className="text-sm text-muted-foreground">
-            Connect WhatsApp numbers so your team can send and receive messages
-            from one inbox.
+            {t("Connect WhatsApp numbers so your team can send and receive messages from one inbox.")}
           </p>
         </div>
         <CreateSessionDialog
@@ -102,7 +103,7 @@ function IntegrationsPage() {
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
-            placeholder="Search integrations…"
+            placeholder={t("Search integrations…")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -117,15 +118,15 @@ function IntegrationsPage() {
             <EmptyMedia variant="icon">
               <SmartphoneIcon />
             </EmptyMedia>
-            <EmptyTitle>No integrations yet</EmptyTitle>
+            <EmptyTitle>{t("No integrations yet")}</EmptyTitle>
             <EmptyDescription>
-              Add a WhatsApp number to start sending and receiving messages.
+              {t("Add a WhatsApp number to start sending and receiving messages.")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button size="sm" onClick={() => setCreateDialogOpen(true)}>
               <PlusIcon className="size-4" />
-              Create your first integration
+              {t("Create your first integration")}
             </Button>
           </EmptyContent>
         </Empty>

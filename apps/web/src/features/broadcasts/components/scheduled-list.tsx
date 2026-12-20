@@ -27,6 +27,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@workspace/ui/components/alert-dialog"
+import { useI18n } from "@/lib/i18n"
 
 export interface ScheduledMessage {
   id: string
@@ -46,8 +47,8 @@ const STATUS_VARIANT: Record<
   cancelled: "outline",
 }
 
-function formatDate(epochSeconds: number) {
-  return new Date(epochSeconds * 1000).toLocaleString(undefined, {
+function formatDate(epochSeconds: number, locale: string) {
+  return new Date(epochSeconds * 1000).toLocaleString(locale, {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -62,6 +63,7 @@ export function ScheduledList({
   messages: ScheduledMessage[]
   onCancel: (id: string) => void
 }) {
+  const { t, locale } = useI18n()
   if (messages.length === 0) {
     return (
       <Empty className="py-10">
@@ -69,9 +71,9 @@ export function ScheduledList({
           <EmptyMedia variant="icon">
             <CalendarClockIcon />
           </EmptyMedia>
-          <EmptyTitle>No scheduled messages yet</EmptyTitle>
+          <EmptyTitle>{t("No scheduled messages yet")}</EmptyTitle>
           <EmptyDescription>
-            One-off messages you schedule for later will show up here.
+            {t("One-off messages you schedule for later will show up here.")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -82,10 +84,10 @@ export function ScheduledList({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>To</TableHead>
-          <TableHead>Message</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Send at</TableHead>
+          <TableHead>{t("To")}</TableHead>
+          <TableHead>{t("Message")}</TableHead>
+          <TableHead>{t("Status")}</TableHead>
+          <TableHead>{t("Send at")}</TableHead>
           <TableHead className="text-right">{""}</TableHead>
         </TableRow>
       </TableHeader>
@@ -100,11 +102,11 @@ export function ScheduledList({
             </TableCell>
             <TableCell>
               <Badge variant={STATUS_VARIANT[m.status]} className="capitalize">
-                {m.status}
+                {t(m.status)}
               </Badge>
             </TableCell>
             <TableCell className="text-sm text-muted-foreground">
-              {formatDate(m.sendAt)}
+              {formatDate(m.sendAt, locale)}
             </TableCell>
             <TableCell className="text-right">
               {m.status === "pending" && (
@@ -117,17 +119,16 @@ export function ScheduledList({
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>
-                        Cancel scheduled message?
+                        {t("Cancel scheduled message?")}
                       </AlertDialogTitle>
                       <AlertDialogDescription>
-                        This message to {m.toJid.split("@")[0]} will not be
-                        sent. This can&rsquo;t be undone.
+                        {t("This message to {jid} will not be sent. This can't be undone.", { jid: m.toJid.split("@")[0] })}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Keep it</AlertDialogCancel>
+                      <AlertDialogCancel>{t("Keep it")}</AlertDialogCancel>
                       <AlertDialogAction onClick={() => onCancel(m.id)}>
-                        Cancel message
+                        {t("Cancel message")}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>

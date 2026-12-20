@@ -22,26 +22,35 @@ import {
   CircleHelpIcon,
 } from "lucide-react"
 import type { AuthUser } from "@/lib/auth"
+import { useT } from "@/lib/i18n"
 
-const data = {
-  navMain: [
-    { title: "Inbox", url: "/inbox", icon: <InboxIcon /> },
-    { title: "Contacts", url: "/contacts", icon: <UsersIcon /> },
-    { title: "Pipeline", url: "/pipeline", icon: <KanbanSquareIcon /> },
-    { title: "Broadcasts", url: "/broadcasts", icon: <MegaphoneIcon /> },
-    { title: "Automation", url: "/automation", icon: <SparklesIcon /> },
-    { title: "Integrations", url: "/integrations", icon: <SmartphoneIcon /> },
-  ],
-  navSecondary: [
-    { title: "Settings", url: "/settings", icon: <Settings2Icon /> },
-    { title: "Get Help", url: "/help", icon: <CircleHelpIcon /> },
-  ],
+function getNavItems(t: ReturnType<typeof useT>) {
+  return {
+    navMain: [
+      { title: t("Inbox"), url: "/inbox", icon: <InboxIcon /> },
+      { title: t("Contacts"), url: "/contacts", icon: <UsersIcon /> },
+      { title: t("Pipeline"), url: "/pipeline", icon: <KanbanSquareIcon /> },
+      { title: t("Broadcasts"), url: "/broadcasts", icon: <MegaphoneIcon /> },
+      { title: t("Automation"), url: "/automation", icon: <SparklesIcon /> },
+      {
+        title: t("Integrations"),
+        url: "/integrations",
+        icon: <SmartphoneIcon />,
+      },
+    ],
+    navSecondary: [
+      { title: t("Settings"), url: "/settings", icon: <Settings2Icon /> },
+      { title: t("Get Help"), url: "/help", icon: <CircleHelpIcon /> },
+    ],
+  }
 }
 
 export function AppSidebar({
   user,
   ...props
 }: React.ComponentProps<typeof Sidebar> & { user: AuthUser }) {
+  const t = useT()
+  const data = getNavItems(t)
   return (
     // `--sidebar-*` in globals.css is its own always-dark-green palette
     // (same hue as --primary), defined directly on :root — NOT via a

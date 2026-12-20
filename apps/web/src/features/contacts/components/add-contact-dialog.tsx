@@ -34,8 +34,10 @@ import { getSessions } from "@/features/integrations/hooks/use-sessions"
 import { createContact } from "../hooks/use-contacts"
 import { addContactSchema  } from "@/lib/schemas"
 import type {AddContactInput} from "@/lib/schemas";
+import { useI18n } from "@/lib/i18n"
 
 export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
 
@@ -69,7 +71,7 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contacts", workspaceId] })
-      toast.success("Contact added")
+      toast.success(t("Contact added"))
       form.reset()
       setOpen(false)
     },
@@ -85,13 +87,13 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
     >
       <SheetTrigger render={<Button variant="outline" size="sm" />}>
         <PlusIcon />
-        <span className="hidden lg:inline">Add Contact</span>
+        <span className="hidden lg:inline">{t("Add Contact")}</span>
       </SheetTrigger>
       <SheetContent side="right" className="sm:max-w-sm">
         <SheetHeader>
-          <SheetTitle>Add contact</SheetTitle>
+          <SheetTitle>{t("Add contact")}</SheetTitle>
           <SheetDescription>
-            Create a single contact under one of your WhatsApp integrations.
+            {t("Create a single contact under one of your WhatsApp integrations.")}
           </SheetDescription>
         </SheetHeader>
 
@@ -106,7 +108,7 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
               name="waSessionId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>WhatsApp integration</FormLabel>
+                  <FormLabel>{t("WhatsApp integration")}</FormLabel>
                   <Select
                     value={field.value}
                     onValueChange={(v) => field.onChange(v ?? "")}
@@ -117,7 +119,7 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
                           {(v) =>
                             v
                               ? (sessions.find((s) => s.id === v)?.label ?? "")
-                              : "Which number does this contact belong to?"
+                              : t("Which number does this contact belong to?")
                           }
                         </SelectValue>
                       </SelectTrigger>
@@ -140,11 +142,11 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name (optional)</FormLabel>
+                  <FormLabel>{t("Name (optional)")}</FormLabel>
                   <FormControl>
                     <Input
                       id="add-contact-name"
-                      placeholder="e.g. Priya Sharma"
+                      placeholder={t("e.g. Priya Sharma")}
                       {...field}
                     />
                   </FormControl>
@@ -158,11 +160,11 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
               name="phoneNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone number</FormLabel>
+                  <FormLabel>{t("Phone number")}</FormLabel>
                   <FormControl>
                     <Input
                       id="add-contact-phone"
-                      placeholder="+1 234 567 8901"
+                      placeholder={t("+1 234 567 8901")}
                       {...field}
                     />
                   </FormControl>
@@ -176,11 +178,11 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
               name="defaultCountryCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default country code (optional)</FormLabel>
+                  <FormLabel>{t("Default country code (optional)")}</FormLabel>
                   <FormControl>
                     <Input
                       id="add-contact-cc"
-                      placeholder="e.g. 1 or 44 -- used if the number has none"
+                      placeholder={t("e.g. 1 or 44 -- used if the number has none")}
                       {...field}
                     />
                   </FormControl>
@@ -197,7 +199,7 @@ export function AddContactDialog({ workspaceId }: { workspaceId: string }) {
             form="add-contact-form"
             disabled={createMutation.isPending}
           >
-            {createMutation.isPending ? "Adding…" : "Add contact"}
+            {createMutation.isPending ? t("Adding…") : t("Add contact")}
           </Button>
         </SheetFooter>
       </SheetContent>

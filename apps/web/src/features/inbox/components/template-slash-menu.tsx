@@ -7,6 +7,7 @@ import {
 } from "lucide-react"
 import { waApi } from "@/lib/wa-api"
 import { cn } from "@workspace/ui/lib/utils"
+import { useI18n } from "@/lib/i18n"
 
 export interface SlashTemplate {
   id: string
@@ -55,6 +56,7 @@ export function TemplateSlashMenu({
   onHighlight: (index: number) => void
   onPick: (index: number) => void
 }) {
+  const { t } = useI18n()
   return (
     <div className="absolute start-3 bottom-full z-20 mb-2 w-[24rem] max-w-[calc(100%-1.5rem)] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl">
       <div className="max-h-64 overflow-y-auto p-1">
@@ -67,12 +69,12 @@ export function TemplateSlashMenu({
         ) : items.length === 0 ? (
           <div className="flex items-center gap-2 px-3 py-5 text-xs text-muted-foreground">
             <SearchXIcon className="size-4" />
-            No templates match — add one from Automation.
+            {t("No templates match — add one from Automation.")}
           </div>
         ) : (
-          items.map((t, i) => (
+          items.map((item, i) => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
               onMouseEnter={() => onHighlight(i)}
               onClick={() => onPick(i)}
@@ -81,27 +83,27 @@ export function TemplateSlashMenu({
                 i === highlighted && "bg-accent"
               )}
             >
-              <Thumb t={t} />
+              <Thumb t={item} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-medium">{t.name}</span>
-                  {t.shortcut && (
+                  <span className="truncate text-sm font-medium">{item.name}</span>
+                  {item.shortcut && (
                     <Badge variant="outline" className="shrink-0 text-[10px]">
-                      /{t.shortcut}
+                      /{item.shortcut}
                     </Badge>
                   )}
-                  {t.mediaKey && (
+                  {item.mediaKey && (
                     <Badge
                       variant="secondary"
                       className="shrink-0 text-[10px] text-muted-foreground"
                     >
-                      {t.mediaType ?? "file"}
+                      {item.mediaType ?? "file"}
                     </Badge>
                   )}
                 </span>
-                {t.body && (
+                {item.body && (
                   <span className="truncate text-xs text-muted-foreground">
-                    {t.body}
+                    {item.body}
                   </span>
                 )}
               </span>
