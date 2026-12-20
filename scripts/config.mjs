@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Local deploy config lives in gitignored files so nobody's Cloudflare ids or
 // domains end up in the repo:
 //   apps/web/wrangler.jsonc     <- apps/web/wrangler.example.jsonc
@@ -109,8 +108,8 @@ const FILES = [
 // (which have no template — they're created by hand once).
 const BACKUP_FILES = [...FILES.map(([, dst]) => dst), "apps/web/.dev.vars", "apps/worker/.dev.vars"];
 const BACKUP_DIR = process.env.CONFIG_BACKUP_DIR ?? join(root, ".config-backup");
-// Dedicated restricted bucket separate from the Worker's media bucket (`whatsapp-ai-media`).
-const R2_BUCKET = process.env.CONFIG_R2_BUCKET ?? process.env.BACKUP_R2_BUCKET ?? "whatsapp-ai-backups";
+// Dedicated restricted bucket separate from the Worker's media bucket (`replyloom-media`).
+const R2_BUCKET = process.env.CONFIG_R2_BUCKET ?? process.env.BACKUP_R2_BUCKET ?? "replyloom-backups";
 const LEGACY_R2_BUCKET = "whatsapp-ai-media";
 const R2_KEY = "config/config.json";
 const LEGACY_ENC_R2_KEY = "config/config.json.enc";

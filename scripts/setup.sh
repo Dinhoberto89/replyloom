@@ -13,13 +13,14 @@ WORKER_DIR="apps/worker"
 WEB_DIR="apps/web"
 WORKER_CONFIG="$WORKER_DIR/wrangler.jsonc"
 WEB_CONFIG="$WEB_DIR/wrangler.jsonc"
-DB_NAME="whatsapp-ai"
-MEDIA_BUCKET="whatsapp-ai-media"
-BACKUP_BUCKET="whatsapp-ai-backups"
-QUEUE_NAME="wa-broadcast-dispatch"
-VECTORIZE_INDEX="wa-messages"
-AGENT_VECTORIZE_INDEX="wa-docs"
+DB_NAME="replyloom-db"
+MEDIA_BUCKET="replyloom-media"
+BACKUP_BUCKET="replyloom-backups"
+QUEUE_NAME="replyloom-broadcast"
+VECTORIZE_INDEX="replyloom-messages"
+AGENT_VECTORIZE_INDEX="replyloom-docs"
 KV_BINDING="REPLY_CACHE"
+KV_NAMESPACE_NAME="replyloom-cache"
 
 # Create wrangler.jsonc / .env.production from the templates if missing.
 node scripts/config.mjs
@@ -113,11 +114,11 @@ for INDEX in "$VECTORIZE_INDEX" "$AGENT_VECTORIZE_INDEX"; do
 done
 
 # ── KV namespace (AI agent reply cache) ──────────────────────────────────
-echo "==> KV namespace ($KV_BINDING)..."
+echo "==> KV namespace ($KV_NAMESPACE_NAME)..."
 CURRENT_KV_ID=$(grep -A2 '"kv_namespaces"' "$WORKER_CONFIG" | grep -o '"id": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
 if [ "$CURRENT_KV_ID" = "REPLACE_WITH_KV_NAMESPACE_ID" ] || [ -z "$CURRENT_KV_ID" ]; then
-  if ! wrangler kv namespace list --json 2>/dev/null | grep -q "\"title\": *\"$KV_BINDING\""; then
-    wrangler kv namespace create "$KV_BINDING" >/dev/null
+  if ! wrangler kv namespace list --json 2>/dev/null | grep -q "\"title\": *\"$KV_NAMESPACE_NAME\""; then
+    wrangler kv namespace create "$KV_NAMESPACE_NAME" >/dev/null
     echo "    created namespace"
   else
     echo "    found existing namespace"
@@ -128,7 +129,7 @@ if [ "$CURRENT_KV_ID" = "REPLACE_WITH_KV_NAMESPACE_ID" ] || [ -z "$CURRENT_KV_ID
     process.stdin.on('end', () => {
       try {
         const list = JSON.parse(s);
-        const ns = list.find((n) => n.title === '$KV_BINDING');
+        const ns = list.find((n) => n.title === '$KV_NAMESPACE_NAME');
         if (ns) console.log(ns.id);
       } catch {}
     });
